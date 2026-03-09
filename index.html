@@ -1,0 +1,3891 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shooting Got 2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=DotGothic16&display=swap');
+
+:root {
+/* 和風ポップカラー */
+–bg:       #fff8ee;       /* 温かみある和紙色 */
+–bg2:      #fff0d8;
+–panel:    #fffaf0;
+–border:   #e8943a;       /* 朱色ボーダー */
+–accent:   #ff4d6d;       /* 紅 */
+–accent2:  #ff9900;       /* 橙 */
+–accent3:  #00b86b;       /* 若草 */
+–gold:     #f5a623;
+–indigo:   #3d52a0;       /* 藍 */
+–sakura:   #ffb7c5;       /* 桜 */
+–white-item: #666;
+–blue-item:  #1a6bbf;
+–purple-item:#8833cc;
+–gold-item:  #c47f00;
+–plat-item:  #00897b;
+–green:    #00b86b;
+–red:      #d32f2f;
+–text:     #2c1810;       /* 濃い墨色 */
+–text2:    #6b3a2a;
+–shadow:   #b06030;
+}
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘Zen Maru Gothic’, ‘DotGothic16’, sans-serif;
+overflow: hidden;
+height: 100vh; width: 100vw;
+}
+
+canvas { display: block; }
+
+/* ===== SCREENS ===== */
+.screen {
+position: fixed; inset: 0;
+display: flex; flex-direction: column;
+align-items: center; justify-content: center;
+z-index: 10;
+}
+.screen.hidden { display: none; }
+
+/* ===== MENU ===== */
+#menuScreen {
+background:
+radial-gradient(ellipse at 20% 10%, rgba(255,180,100,0.35) 0%, transparent 50%),
+radial-gradient(ellipse at 80% 90%, rgba(255,120,160,0.25) 0%, transparent 50%),
+linear-gradient(160deg, #fff8ee 0%, #ffe8cc 50%, #fff0e0 100%);
+overflow-y: scroll;
+-webkit-overflow-scrolling: touch;
+overscroll-behavior: contain;
+justify-content: flex-start;
+padding: 64px 16px 40px;
+align-items: center;
+}
+/* 和柄ドット背景 */
+#menuScreen::before {
+content:’’; position:fixed; inset:0; pointer-events:none; z-index:0;
+background-image: radial-gradient(circle, rgba(232,148,58,0.12) 1px, transparent 1px);
+background-size: 28px 28px;
+}
+#menuScreen > * { position: relative; z-index: 1; }
+
+.menu-top-left {
+position: fixed; top: 10px; left: 10px;
+font-size: 12px; color: var(–text2);
+background: rgba(255,255,255,0.9);
+border: 3px solid var(–border);
+border-radius: 12px;
+padding: 8px 12px;
+line-height: 1.7;
+box-shadow: 3px 3px 0 var(–shadow);
+z-index: 100;
+}
+.menu-title {
+font-size: clamp(26px, 5.5vw, 56px);
+font-weight: 900;
+color: var(–accent);
+text-shadow: 3px 3px 0 var(–shadow), -1px -1px 0 #ff8060, 0 0 24px rgba(255,77,109,0.3);
+margin-bottom: 2px;
+letter-spacing: 3px;
+animation: titleBob 2s ease-in-out infinite;
+font-family: ‘Zen Maru Gothic’, sans-serif;
+}
+@keyframes titleBob {
+0%,100%{transform:translateY(0) rotate(-1deg);} 50%{transform:translateY(-6px) rotate(1deg);}
+}
+.menu-subtitle {
+font-size: 13px;
+color: var(–indigo);
+margin-bottom: 22px;
+font-weight: 700;
+letter-spacing: 4px;
+background: rgba(61,82,160,0.1);
+border: 2px solid rgba(61,82,160,0.3);
+border-radius: 20px;
+padding: 4px 18px;
+}
+
+/* Panel base — 色紙風 */
+.jp-panel {
+background: rgba(255,255,255,0.88);
+border: 3px solid var(–border);
+border-radius: 16px;
+box-shadow: 4px 4px 0 var(–shadow), inset 0 1px 0 rgba(255,255,255,0.9);
+padding: 14px 20px;
+margin-bottom: 14px;
+min-width: 340px;
+}
+.jp-panel h3 {
+font-size: 14px; font-weight: 900;
+color: var(–accent2);
+margin-bottom: 10px;
+letter-spacing: 1px;
+padding-bottom: 7px;
+border-bottom: 3px dashed rgba(232,148,58,0.4);
+}
+
+/* Equipment slots */
+.equip-slots { display: flex; gap: 8px; justify-content: center; }
+.equip-slot {
+width: 100px; min-height: 62px;
+border: 3px solid var(–border);
+border-radius: 12px;
+background: linear-gradient(180deg,#fff8f0,#ffede0);
+display: flex; flex-direction: column;
+align-items: center; justify-content: center;
+cursor: pointer; padding: 6px;
+transition: all 0.12s;
+font-size: 11px; text-align: center;
+box-shadow: 3px 3px 0 var(–shadow);
+touch-action: manipulation;
+}
+.equip-slot:hover, .equip-slot:active {
+border-color: var(–accent2); background: linear-gradient(180deg,#fff5cc,#ffe9aa);
+transform: translateY(-3px); box-shadow: 3px 6px 0 var(–shadow);
+}
+.equip-slot .slot-label { font-size: 10px; color: var(–text2); margin-bottom: 3px; font-weight: 900; }
+.equip-slot .slot-item { font-size: 11px; font-weight: 900; color: var(–text); }
+
+/* Buttons — ドット風ゲームボタン */
+.menu-btn {
+font-family: ‘Zen Maru Gothic’, sans-serif;
+font-size: 15px; font-weight: 900;
+padding: 12px 28px;
+background: linear-gradient(180deg, #ff7043 0%, #e64a19 100%);
+border: 3px solid #bf360c;
+border-bottom-width: 5px;
+color: #fff;
+border-radius: 12px;
+cursor: pointer;
+letter-spacing: 1px;
+transition: all 0.08s;
+margin: 4px;
+box-shadow: 0 2px 0 #7f2306;
+text-shadow: 1px 2px 0 rgba(0,0,0,0.35);
+-webkit-tap-highlight-color: transparent;
+touch-action: manipulation;
+}
+.menu-btn:hover { background: linear-gradient(180deg,#ff8a65 0%,#f4511e 100%); }
+.menu-btn:active { transform: translateY(4px); border-bottom-width: 1px; box-shadow: none; }
+.menu-btn.secondary {
+background: linear-gradient(180deg, #64b5f6 0%, #1976d2 100%);
+border-color: #0d47a1; border-bottom-color: #082c7a;
+box-shadow: 0 2px 0 #082c7a;
+}
+.menu-btn.secondary:active { box-shadow: none; }
+.menu-btn.green-btn {
+background: linear-gradient(180deg, #66bb6a 0%, #2e7d32 100%);
+border-color: #1b5e20; border-bottom-color: #0d3d12;
+box-shadow: 0 2px 0 #0d3d12;
+}
+.menu-btn.green-btn:active { box-shadow: none; }
+
+/* Inventory modal */
+#inventoryModal {
+position: fixed; inset: 0;
+background: rgba(44,24,16,0.6);
+z-index: 50;
+display: flex; align-items: center; justify-content: center;
+backdrop-filter: blur(3px);
+}
+#inventoryModal.hidden { display: none; }
+.inv-panel {
+background: linear-gradient(180deg, #fff8ee 0%, #ffefe0 100%);
+border: 4px solid var(–border);
+border-radius: 16px;
+padding: 20px;
+width: 480px; max-height: 82vh;
+overflow-y: scroll;
+-webkit-overflow-scrolling: touch;
+overscroll-behavior: contain;
+touch-action: pan-y;
+box-shadow: 6px 6px 0 var(–shadow), 0 20px 40px rgba(0,0,0,0.3);
+}
+.inv-panel h2 {
+font-size: 20px; font-weight: 900;
+color: var(–accent); margin-bottom: 14px;
+text-shadow: 2px 2px 0 var(–shadow);
+}
+.inv-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.inv-tab {
+padding: 8px 18px; font-size: 14px; font-weight: 900;
+border: 3px solid var(–border); border-radius: 10px;
+cursor: pointer; color: var(–text2);
+background: rgba(255,255,255,0.7);
+transition: all 0.1s; font-family: ‘Zen Maru Gothic’, sans-serif;
+-webkit-tap-highlight-color: transparent;
+touch-action: manipulation;
+box-shadow: 3px 3px 0 var(–shadow);
+}
+.inv-tab.active, .inv-tab:hover {
+border-color: var(–accent2); color: var(–accent2);
+background: rgba(255,153,0,0.15);
+box-shadow: 2px 2px 0 var(–shadow);
+transform: translateY(1px);
+}
+.inv-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.inv-item {
+border: 3px solid var(–border); border-radius: 10px;
+padding: 8px; cursor: pointer; text-align: center;
+transition: all 0.1s; position: relative;
+background: rgba(255,255,255,0.8);
+-webkit-tap-highlight-color: transparent;
+touch-action: manipulation;
+user-select: none; -webkit-user-select: none;
+box-shadow: 2px 2px 0 var(–shadow);
+}
+.inv-item:hover, .inv-item:active { border-color: var(–accent2); background: rgba(255,200,100,0.2); transform: translateY(-1px); }
+.inv-item.equipped { border-color: #f5a623; background: rgba(245,166,35,0.15); box-shadow: 2px 2px 0 #b06030; }
+.inv-item.selected { border-color: var(–indigo); background: rgba(61,82,160,0.1); box-shadow: 0 0 0 2px rgba(61,82,160,0.4), 2px 2px 0 var(–shadow); }
+.inv-item .item-name { font-size: 12px; margin-bottom: 3px; font-weight: 900; color: var(–text); }
+.inv-item .item-effect { font-size: 9px; color: var(–text2); line-height: 1.4; }
+.inv-item .item-rarity { font-size: 9px; font-weight: 900; margin-bottom: 3px; }
+.equipped-badge {
+position: absolute; top: 3px; right: 3px;
+font-size: 9px; background: var(–accent2); color: white;
+padding: 1px 5px; border-radius: 5px; font-weight: 900;
+box-shadow: 1px 1px 0 #a06000;
+}
+
+/* GAME UI overlay */
+#gameUI { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#gameUI.hidden { display: none; }
+.hud-top-right {
+position: absolute; top: 8px; right: 8px;
+display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+}
+.hud-stat {
+font-size: 13px; font-weight: 900;
+background: rgba(255,248,238,0.93);
+border: 2px solid var(–border);
+border-radius: 8px;
+padding: 3px 10px;
+color: var(–text);
+white-space: nowrap;
+box-shadow: 2px 2px 0 var(–shadow);
+font-family: ‘Zen Maru Gothic’, sans-serif;
+}
+.hud-stat span { color: var(–accent); font-weight: 900; }
+.hud-stat.timer-stat span { color: var(–indigo); }
+.hud-stat.gold-stat span { color: var(–accent2); }
+
+/* Drop notif */
+.drop-notif {
+position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
+background: rgba(255,248,238,0.97);
+border: 3px solid; border-radius: 12px; padding: 8px 18px;
+font-size: 13px; font-weight: 900; white-space: nowrap;
+pointer-events: none; z-index: 20;
+animation: notifAnim 3s forwards;
+box-shadow: 3px 3px 0 var(–shadow);
+color: var(–text);
+}
+@keyframes notifAnim {
+0%{opacity:0;transform:translateX(-50%) translateY(-10px);}
+10%{opacity:1;transform:translateX(-50%) translateY(0);}
+70%{opacity:1;}
+100%{opacity:0;transform:translateX(-50%) translateY(-8px);}
+}
+
+/* SHOP */
+#shopScreen {
+background:
+radial-gradient(ellipse at 10% 0%, rgba(255,180,80,0.3) 0%,transparent 50%),
+linear-gradient(180deg, #fff8ee 0%, #ffe8cc 100%);
+overflow-y: scroll;
+-webkit-overflow-scrolling: touch;
+overscroll-behavior: contain;
+touch-action: pan-y;
+padding: 16px; align-items: flex-start;
+}
+.shop-header {
+width: 100%; max-width: 700px; margin: 0 auto 14px;
+display: flex; align-items: center; justify-content: space-between;
+}
+.shop-title {
+font-size: 26px; font-weight: 900; color: var(–accent);
+text-shadow: 3px 3px 0 var(–shadow);
+}
+.shop-money {
+font-size: 16px; color: var(–text); font-weight: 900;
+background: rgba(255,255,255,0.9); padding: 6px 14px;
+border-radius: 10px; border: 3px solid var(–accent2);
+box-shadow: 3px 3px 0 var(–shadow);
+}
+.shop-grid {
+width: 100%; max-width: 700px; margin: 0 auto;
+display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+gap: 10px; padding-bottom: 20px;
+}
+.shop-item {
+background: rgba(255,255,255,0.88);
+border: 3px solid var(–border);
+border-radius: 12px; padding: 12px;
+cursor: pointer; transition: all 0.1s;
+position: relative;
+box-shadow: 3px 3px 0 var(–shadow);
+touch-action: manipulation;
+-webkit-tap-highlight-color: transparent;
+}
+.shop-item:hover { border-color: var(–accent2); transform: translateY(-3px); box-shadow: 3px 6px 0 var(–shadow); }
+.shop-item:active { transform: translateY(2px); box-shadow: 1px 1px 0 var(–shadow); }
+.shop-item.super-skill { border-color: #f5a623; background: linear-gradient(180deg,#fff9e0,#fff3b0); }
+#hardModeToggle:hover { border-color: #ff2222; background: linear-gradient(180deg,#2d0a0a 0%,#440a0a 100%) !important; }
+#hardModeToggle.hard-on { background:linear-gradient(180deg,#3d0000 0%,#660000 100%) !important; border-color:#ff2222; }
+#hardModeToggle.hard-on #hardModeLabel { background:#660000; color:#ffaaaa; border-color:#ff2222; }
+.shop-item.cant-afford { opacity: 0.45; cursor: not-allowed; }
+.shop-item.cant-afford:hover { transform: none; box-shadow: 3px 3px 0 var(–shadow); }
+.shop-item .skill-name { font-size: 14px; font-weight: 900; color: var(–text); margin-bottom: 4px; }
+.shop-item .skill-desc { font-size: 10px; color: var(–text2); line-height: 1.5; margin-bottom: 6px; }
+.shop-item .skill-price { font-size: 14px; color: var(–accent2); font-weight: 900; }
+.shop-item .super-badge {
+position: absolute; top: 6px; right: 6px;
+font-size: 8px; color: white; background: var(–accent2);
+padding: 2px 6px; border-radius: 6px;
+letter-spacing: 1px; font-weight: 900;
+box-shadow: 1px 1px 0 #a06000;
+}
+.shop-close-btn {
+display: block; margin: 0 auto 20px;
+font-family: ‘Zen Maru Gothic’, sans-serif;
+font-size: 17px; font-weight: 900;
+padding: 13px 44px;
+background: linear-gradient(180deg, #66bb6a 0%, #2e7d32 100%);
+border: 3px solid #1b5e20; border-bottom-width: 5px;
+border-radius: 12px; color: white; cursor: pointer;
+transition: all 0.1s;
+box-shadow: 0 2px 0 #0d3d12;
+text-shadow: 1px 2px 0 rgba(0,0,0,0.4);
+-webkit-tap-highlight-color: transparent;
+}
+.shop-close-btn:active { transform: translateY(4px); border-bottom-width: 1px; box-shadow: none; }
+
+/* GAME OVER */
+#gameOverScreen {
+background: linear-gradient(160deg, #1a0a0a 0%, #3d1212 50%, #1a0a0a 100%);
+}
+.go-title {
+font-size: 58px; font-weight: 900; color: #fff;
+text-shadow: 4px 4px 0 #8b0000, 0 0 40px rgba(255,80,80,0.7);
+margin-bottom: 20px;
+animation: pulse 1.5s ease-in-out infinite;
+font-family: ‘Zen Maru Gothic’, sans-serif;
+letter-spacing: 4px;
+}
+@keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(0.97);} }
+.go-stats {
+font-size: 16px; line-height: 2.8;
+text-align: center; margin-bottom: 28px;
+color: #ffe8cc; font-weight: 900;
+background: rgba(0,0,0,0.5);
+border: 3px solid rgba(255,150,80,0.4);
+border-radius: 14px; padding: 14px 36px;
+box-shadow: 0 0 30px rgba(255,100,0,0.2);
+}
+.go-stats .val { color: #ffcc44; font-weight: 900; font-size: 120%; }
+
+/* canvas wrapper */
+#gameCanvas { display: block; position: fixed; inset: 0; }
+
+/* Touch slide bar */
+#touchBar {
+position: fixed; bottom: 0; left: 0; right: 0;
+height: 78px;
+background: rgba(255,248,238,0.95);
+border-top: 4px solid var(–border);
+display: flex; align-items: center; justify-content: center;
+z-index: 6;
+touch-action: none; user-select: none; -webkit-user-select: none;
+pointer-events: auto;
+box-shadow: 0 -3px 0 var(–shadow);
+}
+#touchBar.hidden { display: none; }
+.touch-track {
+width: 78%; height: 10px;
+background: rgba(232,148,58,0.2);
+border-radius: 50px; position: relative;
+border: 2px solid var(–border);
+}
+.touch-thumb {
+width: 44px; height: 44px;
+background: linear-gradient(180deg, #ff7043 0%, #e64a19 100%);
+border-radius: 50%;
+position: absolute; top: 50%; transform: translateY(-50%);
+box-shadow: 0 4px 0 #7f2306, 0 0 14px rgba(255,112,67,0.5);
+cursor: grab;
+border: 3px solid rgba(255,255,255,0.5);
+display: flex; align-items: center; justify-content: center;
+font-size: 20px;
+-webkit-tap-highlight-color: transparent;
+}
+.touch-thumb:active { cursor: grabbing; }
+
+/* ===== ACTIVE SKILL SLOTS (menu) ===== */
+.active-slots { display: flex; gap: 8px; justify-content: center; }
+.active-slot {
+width: 96px; min-height: 62px;
+border: 3px dashed var(–border);
+border-radius: 12px;
+background: rgba(255,255,255,0.6);
+display: flex; flex-direction: column;
+align-items: center; justify-content: center;
+cursor: pointer; padding: 6px;
+transition: all 0.15s; text-align: center;
+-webkit-tap-highlight-color: transparent;
+touch-action: manipulation;
+}
+.active-slot:hover, .active-slot:active { border-color: var(–accent3); background: rgba(0,184,107,0.1); transform: translateY(-2px); }
+.active-slot.filled { border-style: solid; border-color: var(–accent3); background: rgba(0,184,107,0.08); }
+.active-slot .aslot-label { font-size: 10px; color: var(–text2); margin-bottom: 3px; font-weight: 900; }
+.active-slot .aslot-name { font-size: 10px; font-weight: 900; color: var(–text); line-height: 1.3; }
+
+/* ===== IN-GAME ACTIVE SKILL BUTTONS ===== */
+#activeSkillBar {
+position: fixed; top: 50%; left: 8px;
+transform: translateY(-50%);
+display: flex; flex-direction: column; gap: 8px;
+z-index: 7; pointer-events: auto;
+}
+#activeSkillBar.hidden { display: none; }
+.active-btn {
+width: 62px; height: 62px;
+border-radius: 12px;
+border: 3px solid var(–border);
+border-bottom: 5px solid var(–shadow);
+background: linear-gradient(180deg, #fff8ee 0%, #ffe0c0 100%);
+display: flex; flex-direction: column;
+align-items: center; justify-content: center;
+cursor: pointer; position: relative;
+overflow: hidden; transition: all 0.1s;
+touch-action: manipulation;
+-webkit-tap-highlight-color: transparent;
+user-select: none;
+box-shadow: 2px 0 0 var(–shadow);
+}
+.active-btn:active { transform: translateY(4px); border-bottom-width: 1px; box-shadow: none; }
+.active-btn.ready {
+border-color: var(–accent3);
+border-bottom-color: #006640;
+background: linear-gradient(180deg, #e8fff0 0%, #c0f0d8 100%);
+box-shadow: 2px 0 0 #006640;
+}
+.active-btn .abtn-slot { font-size: 9px; color: var(–text2); font-weight: 900; position: absolute; top: 3px; left: 5px; }
+.active-btn .abtn-emoji { font-size: 24px; line-height: 1; margin-top: 4px; }
+.active-btn .abtn-name { font-size: 7px; font-weight: 900; color: var(–text); text-align: center; padding: 0 2px; }
+.active-btn .abtn-cd-overlay {
+position: absolute; inset: 0;
+background: rgba(255,240,220,0.85);
+display: flex; align-items: center; justify-content: center;
+font-size: 22px; font-weight: 900; color: var(–text);
+border-radius: 10px;
+}
+
+/* GEM SHOP + ACTIVE PICKER MODALS */
+#gemShopModal, #activePickerModal {
+position: fixed; inset: 0;
+background: rgba(44,24,16,0.6);
+z-index: 50;
+display: flex; align-items: center; justify-content: center;
+backdrop-filter: blur(3px);
+}
+#gemShopModal.hidden, #activePickerModal.hidden { display: none; }
+.gem-panel, .picker-panel {
+background: linear-gradient(180deg, #fff8ee 0%, #ffefe0 100%);
+border: 4px solid var(–border);
+border-radius: 16px; padding: 20px;
+width: 480px; max-height: 84vh;
+overflow-y: scroll;
+-webkit-overflow-scrolling: touch;
+overscroll-behavior: contain;
+box-shadow: 6px 6px 0 var(–shadow), 0 20px 40px rgba(0,0,0,0.25);
+}
+.gem-panel-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.gem-panel h2, .picker-panel h2 { font-size: 18px; font-weight: 900; color: var(–accent); text-shadow: 2px 2px 0 var(–shadow); }
+.picker-panel h2 { margin-bottom: 12px; }
+.gem-balance {
+font-size: 13px; color: var(–accent3); font-weight: 900;
+background: rgba(0,184,107,0.1); padding: 5px 12px;
+border-radius: 8px; border: 2px solid var(–accent3);
+}
+.gem-grid, .picker-grid {
+display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+}
+.gem-item {
+background: rgba(255,255,255,0.85);
+border: 3px solid var(–border);
+border-radius: 10px; padding: 10px;
+cursor: pointer; transition: all 0.1s; position: relative;
+-webkit-tap-highlight-color: transparent;
+touch-action: manipulation;
+box-shadow: 2px 2px 0 var(–shadow);
+}
+.gem-item:hover:not(.cant-afford), .gem-item:active:not(.cant-afford) { border-color: var(–accent3); background: rgba(0,184,107,0.1); transform: translateY(-2px); }
+.gem-item.cant-afford { opacity: 0.4; cursor: not-allowed; }
+.gem-item.owned { border-color: var(–accent3); background: rgba(0,184,107,0.08); }
+.gem-item .gi-emoji { font-size: 22px; margin-bottom: 3px; }
+.gem-item .gi-name { font-size: 13px; font-weight: 900; color: var(–text); margin-bottom: 2px; }
+.gem-item .gi-desc { font-size: 9px; color: var(–text2); line-height: 1.4; margin-bottom: 3px; }
+.gem-item .gi-ct { font-size: 9px; color: var(–indigo); font-weight: 700; margin-bottom: 3px; }
+.gem-item .gi-price { font-size: 13px; color: var(–accent3); font-weight: 900; }
+.gem-item .gi-owned-badge {
+position: absolute; top: 5px; right: 5px;
+background: var(–accent3); color: white;
+font-size: 8px; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+box-shadow: 1px 1px 0 #006640;
+}
+.picker-item {
+border: 3px solid var(–border); border-radius: 10px; padding: 10px;
+cursor: pointer; text-align: center; transition: all 0.1s;
+background: rgba(255,255,255,0.8);
+-webkit-tap-highlight-color: transparent;
+touch-action: manipulation;
+box-shadow: 2px 2px 0 var(–shadow);
+}
+.picker-item:hover, .picker-item:active { border-color: var(–accent2); background: rgba(255,153,0,0.1); transform: translateY(-1px); }
+.picker-item.sel { border-color: var(–accent3); background: rgba(0,184,107,0.1); }
+.picker-item .pi-emoji { font-size: 22px; margin-bottom: 2px; }
+.picker-item .pi-name { font-size: 12px; font-weight: 900; color: var(–text); }
+.picker-item .pi-ct { font-size: 9px; color: var(–indigo); font-weight: 700; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: rgba(232,148,58,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(–border); border-radius: 3px; }
+@keyframes fadeInOut {
+0%{opacity:0;transform:translateY(-8px);}
+15%{opacity:1;transform:translateY(0);}
+75%{opacity:1;}
+100%{opacity:0;}
+}
+
+/* Rarity colors — 明るい背景でくっきり視認 */
+.r-white  { color: #555555; font-weight:900; }
+.r-blue   { color: #1565c0; font-weight:900; }
+.r-purple { color: #7b1fa2; font-weight:900; }
+.r-gold   { color: #e65100; font-weight:900; }
+.r-plat   { color: #00695c; font-weight:900; text-shadow: 0 0 8px rgba(0,200,160,0.4); }
+
+/* ===== GACHA ===== */
+#gachaModal {
+position: fixed; inset: 0;
+background: rgba(44,24,16,0.65);
+z-index: 50;
+display: flex; align-items: center; justify-content: center;
+backdrop-filter: blur(4px);
+}
+#gachaModal.hidden { display: none; }
+#devModeModal { display:flex; align-items:center; justify-content:center; position:fixed; inset:0; background:rgba(44,24,16,0.6); z-index:100; backdrop-filter:blur(3px); }
+#devModeModal.hidden { display:none; }
+#achievementsModal { display:flex; align-items:center; justify-content:center; position:fixed; inset:0; background:rgba(44,24,16,0.6); z-index:50; backdrop-filter:blur(3px); }
+#achievementsModal.hidden { display:none; }
+#codexModal { display:flex; align-items:center; justify-content:center; position:fixed; inset:0; background:rgba(44,24,16,0.6); z-index:50; backdrop-filter:blur(3px); }
+#codexModal.hidden { display:none; }
+#dailyModal { display:flex; align-items:center; justify-content:center; position:fixed; inset:0; background:rgba(44,24,16,0.6); z-index:50; backdrop-filter:blur(3px); }
+#dailyModal.hidden { display:none; }
+#statsModal { display:flex; align-items:center; justify-content:center; position:fixed; inset:0; background:rgba(44,24,16,0.6); z-index:50; backdrop-filter:blur(3px); }
+#statsModal.hidden { display:none; }
+.gacha-panel {
+background: linear-gradient(160deg, #fff8ee 0%, #fff0d0 50%, #ffe8e0 100%);
+border: 4px solid var(–border);
+border-radius: 20px; padding: 24px;
+width: 520px; max-height: 88vh;
+overflow-y: scroll;
+-webkit-overflow-scrolling: touch;
+overscroll-behavior: contain;
+box-shadow: 6px 6px 0 var(–shadow), 0 20px 50px rgba(0,0,0,0.3);
+text-align: center;
+}
+.gacha-panel h2 {
+font-size: 24px; font-weight: 900; color: var(–accent);
+text-shadow: 3px 3px 0 var(–shadow);
+margin-bottom: 6px;
+}
+.gacha-cost {
+font-size: 13px; color: var(–accent3); font-weight: 900;
+background: rgba(0,184,107,0.12); padding: 5px 14px;
+border-radius: 10px; border: 2px solid var(–accent3);
+display: inline-block; margin-bottom: 16px;
+}
+.gacha-tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+.gacha-tab {
+padding: 8px 22px; font-size: 14px; font-weight: 900;
+border: 3px solid var(–border); border-radius: 10px;
+cursor: pointer; color: var(–text2); background: rgba(255,255,255,0.7);
+transition: all 0.1s; font-family: ‘Zen Maru Gothic’, sans-serif;
+-webkit-tap-highlight-color: transparent;
+box-shadow: 3px 3px 0 var(–shadow);
+touch-action: manipulation;
+}
+.gacha-tab.active { border-color: var(–accent2); color: var(–accent2); background: rgba(255,153,0,0.15); box-shadow: 2px 2px 0 var(–shadow); }
+.gacha-btn {
+font-family: ‘Zen Maru Gothic’, sans-serif;
+font-size: 17px; font-weight: 900;
+padding: 14px 44px;
+background: linear-gradient(180deg, #f5a623 0%, #c47f00 100%);
+border: 3px solid #9a6000; border-bottom-width: 5px;
+border-radius: 14px; color: white; cursor: pointer;
+transition: all 0.1s; margin: 10px 4px 0;
+box-shadow: 0 2px 0 #6a4200;
+text-shadow: 1px 2px 0 rgba(0,0,0,0.4);
+-webkit-tap-highlight-color: transparent;
+touch-action: manipulation;
+}
+.gacha-btn:active { transform: translateY(4px); border-bottom-width: 1px; box-shadow: none; }
+.gacha-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.gacha-result {
+margin-top: 16px;
+background: rgba(255,255,255,0.9);
+border: 3px solid var(–border); border-radius: 14px; padding: 18px;
+animation: resultPop 0.3s ease-out;
+box-shadow: 4px 4px 0 var(–shadow);
+}
+@keyframes resultPop { from{transform:scale(0.8);opacity:0;} to{transform:scale(1);opacity:1;} }
+.gacha-result-rarity { font-size: 14px; font-weight: 900; margin-bottom: 6px; }
+.gacha-result-name { font-size: 24px; font-weight: 900; color: var(–text); margin-bottom: 6px; text-shadow: 2px 2px 0 var(–shadow); }
+.gacha-result-effect { font-size: 12px; color: var(–text2); line-height: 1.6; }
+.gacha-result-new {
+display: inline-block; background: var(–accent); color: white;
+font-size: 11px; font-weight: 900; padding: 3px 10px;
+border-radius: 6px; margin-bottom: 6px;
+box-shadow: 2px 2px 0 #8b0030;
+}
+.gacha-result-dup {
+display: inline-block; background: rgba(61,82,160,0.15); color: var(–indigo);
+font-size: 11px; font-weight: 900; padding: 3px 10px;
+border-radius: 6px; margin-bottom: 6px;
+border: 2px solid var(–indigo);
+}
+.gacha-pity { font-size: 12px; color: var(–text2); margin-top: 8px; font-weight: 700; }
+.gacha-rates {
+margin-top: 14px; text-align: left;
+background: rgba(255,255,255,0.7); border-radius: 10px; padding: 10px 16px;
+font-size: 12px; color: var(–text2); line-height: 2.2;
+border: 2px solid rgba(232,148,58,0.3);
+}
+</style>
+
+</head>
+<body>
+
+<!-- メニュー -->
+
+<div id="menuScreen" class="screen">
+  <div class="menu-top-left">
+    <div style="font-size:11px;color:#8aabcc;">ハイスコア</div>
+    <div id="menuBestScore" style="font-size:17px;color:var(--accent2);font-weight:900;">—</div>
+    <div style="margin-top:4px;font-size:12px;color:var(--accent3);">💎 <span id="menuGemCount">0</span></div>
+    <div id="menuAchBonus" style="margin-top:4px;font-size:10px;color:#4ade80;"></div>
+    <button onclick="openDevMode()" style="margin-top:8px;font-size:9px;padding:3px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:5px;color:#4a5568;cursor:pointer;font-family:inherit;">🔧</button>
+  </div>
+  <div class="menu-title">SHOOTING GOT 2</div>
+  <div class="menu-subtitle">〜 シューティングゲーム 〜</div>
+
+  <div class="jp-panel">
+    <h3>🎽 装備スロット</h3>
+    <div class="equip-slots">
+      <div class="equip-slot" id="slotHead" onclick="openInventory('head')">
+        <div class="slot-label">頭</div>
+        <div class="slot-item" id="slotHeadName">未装備</div>
+      </div>
+      <div class="equip-slot" id="slotBody" onclick="openInventory('body')">
+        <div class="slot-label">服</div>
+        <div class="slot-item" id="slotBodyName">未装備</div>
+      </div>
+      <div class="equip-slot" id="slotFeet" onclick="openInventory('feet')">
+        <div class="slot-label">足</div>
+        <div class="slot-item" id="slotFeetName">未装備</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="jp-panel">
+    <h3>⚡ アクティブスキル（最大3個）</h3>
+    <div class="active-slots">
+      <div class="active-slot" id="aslot0" onclick="openActivePicker(0)">
+        <div class="aslot-label">スロット1</div>
+        <div class="aslot-name" id="aslot0Name">—</div>
+      </div>
+      <div class="active-slot" id="aslot1" onclick="openActivePicker(1)">
+        <div class="aslot-label">スロット2</div>
+        <div class="aslot-name" id="aslot1Name">—</div>
+      </div>
+      <div class="active-slot" id="aslot2" onclick="openActivePicker(2)">
+        <div class="aslot-label">スロット3</div>
+        <div class="aslot-name" id="aslot2Name">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:360px;">
+    <button class="menu-btn" style="width:100%;" onclick="startGame()">▶ ゲームスタート</button>
+    <!-- ハードモードトグル -->
+    <div id="hardModeToggle" onclick="toggleHardMode()" style="
+      width:100%;padding:10px 16px;border-radius:10px;cursor:pointer;
+      display:flex;align-items:center;justify-content:space-between;
+      background:linear-gradient(180deg,#1a0a0a 0%,#2d0a0a 100%);
+      border:2px solid #660000;border-bottom:3px solid #440000;
+      font-family:inherit;font-size:13px;font-weight:700;color:#ff4444;
+      transition:all 0.15s;user-select:none;">
+      <span>💀 ハードモード</span>
+      <span id="hardModeLabel" style="font-size:12px;padding:2px 10px;border-radius:6px;background:#330000;color:#ff4444;border:1px solid #660000;">OFF</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
+      <button class="menu-btn secondary" onclick="openInventory('head')">🎽 装備一覧</button>
+      <button class="menu-btn green-btn" onclick="openGemShop()">💎 スキルショップ</button>
+      <button class="menu-btn" style="background:linear-gradient(180deg,#c9a000 0%,#8a6c00 100%);border-color:#6a4e00;border-bottom-color:#3a2a00;" onclick="openGacha()">🎰 ガチャ</button>
+      <button class="menu-btn secondary" onclick="openAchievements()">🏆 実績</button>
+      <button class="menu-btn secondary" onclick="openCodex()">📖 図鑑</button>
+      <button class="menu-btn secondary" onclick="openDaily()">🌙 デイリー</button>
+      <button class="menu-btn secondary" onclick="openStatsPage()" style="grid-column:1/-1;">📊 統計</button>
+    </div>
+  </div>
+</div>
+
+<!-- ガチャモーダル -->
+
+<div id="gachaModal" class="hidden">
+  <div class="gacha-panel">
+    <h2>🎰 ガチャ</h2>
+    <div class="gacha-cost">💎 100ジェム / 1回</div>
+    <div class="gacha-tabs">
+      <button class="gacha-tab active" id="gachaTabEquip" onclick="setGachaTab('equip')">装備</button>
+      <button class="gacha-tab" id="gachaTabSkill" onclick="setGachaTab('skill')">スキル</button>
+    </div>
+    <div id="gachaRates" class="gacha-rates"></div>
+    <div id="gachaGemBal" style="font-size:13px;color:var(--accent3);font-weight:700;margin-top:10px;"></div>
+    <div>
+      <button class="gacha-btn" id="gachaPullBtn" onclick="doPull()">🎰 ガチャを引く</button>
+    </div>
+    <div id="gachaResult" style="display:none;"></div>
+    <div id="gachaPityInfo" class="gacha-pity"></div>
+    <br>
+    <button class="menu-btn secondary" onclick="closeGacha()">閉じる</button>
+  </div>
+</div>
+
+<!-- 開発者モード -->
+
+<div id="devModeModal" class="hidden">
+  <div style="background:linear-gradient(180deg,#1a2240 0%,#111828 100%);border:2px solid #334;border-radius:14px;padding:28px;width:320px;text-align:center;">
+    <h2 style="color:#4a5568;font-size:16px;margin-bottom:4px;">🔧 開発者モード</h2>
+    <p style="font-size:11px;color:#4a5568;margin-bottom:16px;">コードを入力してください</p>
+    <input id="devCodeInput" type="password" maxlength="20"
+      style="width:100%;padding:10px;border-radius:8px;border:2px solid #334;background:#0d1225;color:#8aabcc;font-size:18px;text-align:center;letter-spacing:4px;font-family:monospace;box-sizing:border-box;"
+      placeholder="••••••••"
+      oninput="devCodeCheck()"
+    />
+    <div id="devCodeMsg" style="min-height:24px;margin-top:10px;font-size:12px;"></div>
+    <button class="menu-btn secondary" onclick="closeDevMode()" style="margin-top:8px;">閉じる</button>
+  </div>
+</div>
+
+<!-- 装備インベントリ -->
+
+<div id="inventoryModal" class="hidden">
+  <div class="inv-panel">
+    <h2>🎽 装備インベントリ</h2>
+    <div class="inv-tabs">
+      <button class="inv-tab active" onclick="setInvTab('head')">頭</button>
+      <button class="inv-tab" onclick="setInvTab('body')">服</button>
+      <button class="inv-tab" onclick="setInvTab('feet')">足</button>
+    </div>
+    <div class="inv-items" id="invItems"></div>
+    <div id="invSelectedInfo" style="margin:10px 0;min-height:36px;background:rgba(0,0,0,0.3);border-radius:8px;padding:8px 12px;font-size:12px;color:#8aabcc;">装備を選択してください</div>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="menu-btn secondary" style="flex:1;" onclick="closeInventory()">閉じる</button>
+      <button class="menu-btn" style="flex:1;" id="invEquipBtn" onclick="confirmEquip()" disabled>装備する</button>
+    </div>
+  </div>
+</div>
+
+<!-- ジェムショップ -->
+
+<div id="gemShopModal" class="hidden">
+  <div class="gem-panel">
+    <div class="gem-panel-hdr">
+      <h2>💎 スキルショップ</h2>
+      <div class="gem-balance">💎 <span id="gemShopBal">0</span></div>
+    </div>
+    <div class="gem-grid" id="gemShopGrid"></div>
+    <button class="menu-btn secondary" onclick="closeGemShop()">閉じる</button>
+  </div>
+</div>
+
+<!-- アクティブスキル選択 -->
+
+<div id="activePickerModal" class="hidden">
+  <div class="picker-panel">
+    <h2>⚡ スキルを選択</h2>
+    <div class="picker-grid" id="pickerGrid"></div>
+    <button class="menu-btn secondary" onclick="closeActivePicker()">キャンセル</button>
+  </div>
+</div>
+
+<!-- 実績モーダル -->
+
+<div id="achievementsModal" class="hidden">
+  <div class="inv-panel" style="width:540px;">
+    <h2>🏆 実績</h2>
+    <div id="achievementsList"></div>
+    <br><button class="menu-btn secondary" onclick="closeAchievements()">閉じる</button>
+  </div>
+</div>
+
+<!-- 図鑑モーダル -->
+
+<div id="codexModal" class="hidden">
+  <div class="inv-panel" style="width:540px;">
+    <h2>📖 図鑑</h2>
+    <div class="inv-tabs" id="codexTabs">
+      <button class="inv-tab active" onclick="setCodexTab('equip')">装備</button>
+      <button class="inv-tab" onclick="setCodexTab('skill')">スキル</button>
+    </div>
+    <div id="codexContent"></div>
+    <br><button class="menu-btn secondary" onclick="closeCodex()">閉じる</button>
+  </div>
+</div>
+
+<!-- デイリーミッションモーダル -->
+
+<div id="dailyModal" class="hidden">
+  <div class="inv-panel" style="width:480px;">
+    <h2>🌙 デイリーミッション</h2>
+    <div id="dailyContent"></div>
+    <br><button class="menu-btn secondary" onclick="closeDaily()">閉じる</button>
+  </div>
+</div>
+
+<!-- 統計モーダル -->
+
+<div id="statsModal" class="hidden">
+  <div class="inv-panel" style="width:440px;">
+    <h2>📊 累計統計</h2>
+    <div id="statsContent"></div>
+    <br><button class="menu-btn secondary" onclick="closeStatsPage()">閉じる</button>
+  </div>
+</div>
+
+<!-- ゲームキャンバス -->
+
+<canvas id="gameCanvas" class="hidden"></canvas>
+
+<!-- ゲームUIオーバーレイ -->
+
+<div id="gameUI" class="hidden">
+  <div id="hardModeBadge" style="display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);
+    background:rgba(100,0,0,0.85);border:1px solid #ff3333;border-radius:8px;padding:2px 12px;
+    color:#ff6666;font-size:11px;font-weight:900;letter-spacing:1px;pointer-events:none;z-index:10;">
+    💀 HARD MODE
+  </div>
+  <div class="hud-top-right">
+    <div class="hud-stat">威力 <span id="hudPower">1.0</span></div>
+    <div class="hud-stat">連射 <span id="hudFireRate">2.0</span>/s</div>
+    <div class="hud-stat timer-stat">ショップ <span id="hudShopTimer">30</span>秒</div>
+    <div class="hud-stat gold-stat">💰 <span id="hudGold">0</span></div>
+    <div class="hud-stat" style="color:var(--accent3);">💎 <span id="hudGems" style="color:#a7f3d0;">0</span></div>
+    <div class="hud-stat">スコア <span id="hudScore">0</span></div>
+  </div>
+</div>
+
+<!-- アクティブスキルボタン（左上縦並び） -->
+
+<div id="activeSkillBar" class="hidden"></div>
+
+<!-- タッチバー -->
+
+<div id="touchBar" class="hidden">
+  <div class="touch-track" id="touchTrack">
+    <div class="touch-thumb" id="touchThumb">🚀</div>
+  </div>
+</div>
+
+<!-- ショップ -->
+
+<div id="shopScreen" class="screen hidden">
+  <div class="shop-header">
+    <div class="shop-title">⚡ ショップ</div>
+    <div class="shop-money">💰 <span id="shopGoldDisplay">0</span></div>
+  </div>
+  <div class="shop-grid" id="shopGrid"></div>
+  <button class="shop-close-btn" onclick="closeShop()">▶ 戦闘再開</button>
+</div>
+
+<!-- ゲームオーバー -->
+
+<div id="gameOverScreen" class="screen hidden">
+  <div class="go-title" id="goTitle">GAME OVER</div>
+  <div class="go-stats">
+    <div>生存時間 <span class="val" id="goTime">0</span> 秒</div>
+    <div>撃破数 <span class="val" id="goKills">0</span> 体</div>
+    <div>スコア <span class="val" id="goScore">0</span></div>
+    <div>ハイスコア <span class="val" id="goHigh">0</span></div>
+    <div id="goHardRow" class="hidden" style="color:#f87171;">🔥ハードスコア <span class="val" id="goHardScore">0</span></div>
+    <div id="goHardHighRow" class="hidden" style="color:#fca5a5;">🔥ハード最高 <span class="val" id="goHardHigh">0</span></div>
+  </div>
+  <button class="menu-btn" onclick="goToMenu()">メニューへ</button>
+  <button class="menu-btn secondary" onclick="startGame()">リトライ</button>
+</div>
+
+<script>
+// =====================================================
+// DATA
+// =====================================================
+const RARITY_COLORS = {white:'#666666',blue:'#1565c0',purple:'#7b1fa2',gold:'#e65100',platinum:'#00695c'};
+const RARITY_WEIGHTS = {white:40,blue:25,purple:20,gold:10,platinum:5};
+const RARITY_NAMES = {white:'白',blue:'青',purple:'紫',gold:'金',platinum:'白金'};
+
+const EQUIPMENT_DATA = {
+  head: [
+    {id:'ribbon',name:'リボン',rarity:'white',effect:'威力+0.1',apply:p=>{p.power+=0.1;}},
+    {id:'baseball_cap',name:'野球帽',rarity:'white',effect:'威力+0.1',apply:p=>{p.power+=0.1;}},
+    {id:'leather_helm',name:'革のヘルム',rarity:'white',effect:'発射速度+0.05',apply:p=>{p.fireRate+=0.05;}},
+    {id:'helmet',name:'ヘルメット',rarity:'white',effect:'10秒ごとに威力+0.0075',apply:p=>{},tick:(p,dt)=>{p._helmetTimer=(p._helmetTimer||0)+dt;if(p._helmetTimer>=10){p.power+=0.0075;p._helmetTimer=0;}}},
+    {id:'ninja_band',name:'忍者鉢巻',rarity:'white',effect:'発射速度+0.08、弾速+10%',apply:p=>{p.fireRate+=0.08;p.bulletSpeedMult=(p.bulletSpeedMult||1)*1.1;}},
+    {id:'stone_helm',name:'石のヘルム',rarity:'blue',effect:'威力+0.25',apply:p=>{p.power+=0.25;}},
+    {id:'iron_helmet',name:'鉄メット',rarity:'blue',effect:'発射速度+0.1',apply:p=>{p.fireRate+=0.1;}},
+    {id:'oni_horn',name:'鬼の角',rarity:'blue',effect:'威力+0.2、撃破時ゴールド+10%',apply:p=>{p.power+=0.2;p.goldMult=(p.goldMult||1)+0.10;}},
+    {id:'knight_helm',name:'騎士の兜',rarity:'purple',effect:'威力+0.25、発射速度+0.05',apply:p=>{p.power+=0.25;p.fireRate+=0.05;}},
+    {id:'gold_helm',name:'金のヘルム',rarity:'purple',effect:'威力+0.5',apply:p=>{p.power+=0.5;}},
+    {id:'strong_helm',name:'強めのヘルム',rarity:'purple',effect:'威力+0.4',apply:p=>{p.power+=0.4;}},
+    {id:'tengu_mask',name:'天狗の面',rarity:'purple',effect:'発射速度+0.2、弾サイズ×1.15',apply:p=>{p.fireRate+=0.2;p.bulletSize*=1.15;}},
+    {id:'venus_crown',name:'ヴィーナス冠',rarity:'gold',effect:'威力+0.5、1回復活可能',apply:p=>{p.power+=0.5;p.revive=true;}},
+    {id:'diamond_helm',name:'ダイヤのヘルム',rarity:'gold',effect:'威力+0.75、発射速度+0.25',apply:p=>{p.power+=0.75;p.fireRate+=0.25;}},
+    {id:'shogun_kabuto',name:'将軍の兜',rarity:'gold',effect:'威力+0.6、10秒ごとに5秒間弾数+1',apply:p=>{p.power+=0.6;},tick:(p,dt)=>{p._shogunTimer=(p._shogunTimer||0)+dt;if(p._shogunTimer>=10){p._shogunBurst=true;setTimeout(()=>{p._shogunBurst=false;},5000);p._shogunTimer=0;}}},
+    {id:'crown',name:'冠',rarity:'platinum',effect:'威力+0.5、発射速度+0.1、サイズ1.25倍、9秒毎に敵1秒停止',apply:p=>{p.power+=0.5;p.fireRate+=0.1;p.bulletSize*=1.25;p._crownStop=true;},tick:(p,dt)=>{if(!p._crownStop)return;p._crownTimer=(p._crownTimer||0)+dt;if(p._crownTimer>=9){game.freezeEnemies(1);p._crownTimer=0;}}},
+    {id:'dragon_helm',name:'龍神の兜',rarity:'platinum',effect:'威力+0.7、発射速度+0.15、20秒ごとに3秒間全弾貫通+威力2倍',apply:p=>{p.power+=0.7;p.fireRate+=0.15;},tick:(p,dt)=>{p._dragonHelmTimer=(p._dragonHelmTimer||0)+dt;if(p._dragonHelmTimer>=20){p._dragonHelmBurst=true;setTimeout(()=>{p._dragonHelmBurst=false;},3000);p._dragonHelmTimer=0;}}},
+    {id:'demon_crown',name:'魔王の冠',rarity:'platinum',gachaOnly:true,effect:'威力+0.6、発射速度+0.15、5秒ごとに全敵に稲妻3発（各HP8%ダメ）',apply:p=>{p.power+=0.6;p.fireRate+=0.15;},tick:(p,dt)=>{p._demonTimer=(p._demonTimer||0)+dt;if(p._demonTimer>=5){for(let i=0;i<3;i++){const t=game.enemies[Math.floor(Math.random()*game.enemies.length)];if(t){t.hp-=t.maxHP*0.08;spawnParticleBurst(game,t.x,t.y,10,'#fbbf24');if(t.hp<=0)game.killEnemy(t);}}p._demonTimer=0;}}},
+    {id:'oni_kabuto',name:'鬼神の兜',rarity:'gold',hardOnly:true,effect:'威力+0.8、発射速度+0.1、装甲・超装甲敵へのダメージ1.5倍',apply:p=>{p.power+=0.8;p.fireRate+=0.1;p.antiArmorMult=1.5;}},
+  ],
+  body: [
+    {id:'dress',name:'洋服',rarity:'white',effect:'威力+0.1',apply:p=>{p.power+=0.1;}},
+    {id:'leather_armor',name:'革の鎧',rarity:'white',effect:'発射速度+0.05',apply:p=>{p.fireRate+=0.05;}},
+    {id:'paper_charm',name:'御札ベスト',rarity:'white',effect:'呪いスキル効果+5%、威力+0.05',apply:p=>{p.power+=0.05;p.curseMult=(p.curseMult||1)+0.05;}},
+    {id:'iron_armor',name:'鉄の鎧',rarity:'blue',effect:'威力+0.25',apply:p=>{p.power+=0.25;}},
+    {id:'bulletproof',name:'防弾チョッキ',rarity:'blue',effect:'威力+0.15',apply:p=>{p.power+=0.15;}},
+    {id:'water_tank',name:'水タンク',rarity:'blue',effect:'5秒に1回HP-5%水球',apply:p=>{p._waterTimer=0;},tick:(p,dt)=>{p._waterTimer=(p._waterTimer||0)+dt;if(p._waterTimer>=5){game.shootWaterBall();p._waterTimer=0;}}},
+    {id:'kitsune_coat',name:'狐の羽織',rarity:'blue',effect:'発射速度+0.12、ショップ割引+3%',apply:p=>{p.fireRate+=0.12;p.shopDiscount=(p.shopDiscount||0)+0.03;}},
+    {id:'suit',name:'スーツ',rarity:'purple',effect:'開始資金+300、ショップ5%割引',apply:p=>{p.shopDiscount=(p.shopDiscount||0)+0.05;}},
+    {id:'gold_armor',name:'金の鎧',rarity:'purple',effect:'威力+0.5',apply:p=>{p.power+=0.5;}},
+    {id:'samurai_do',name:'侍の胴鎧',rarity:'purple',effect:'威力+0.3、発射速度+0.1、7秒ごとに敵全体に5ダメ',apply:p=>{p.power+=0.3;p.fireRate+=0.1;},tick:(p,dt)=>{p._samuraiTimer=(p._samuraiTimer||0)+dt;if(p._samuraiTimer>=7){game.enemies.forEach(e=>{e.hp-=5;if(e.hp<=0)game.killEnemy(e);});p._samuraiTimer=0;}}},
+    {id:'diamond_armor',name:'ダイヤの鎧',rarity:'gold',effect:'威力+0.75、発射速度+0.25',apply:p=>{p.power+=0.75;p.fireRate+=0.25;}},
+    {id:'dragon_armor',name:'ドラゴンの鎧',rarity:'gold',effect:'威力+0.5、5秒に1回1秒間威力1.5倍',apply:p=>{p.power+=0.5;},tick:(p,dt)=>{p._dragonTimer=(p._dragonTimer||0)+dt;if(p._dragonTimer>=5){p._dragonBurst=1;setTimeout(()=>{p._dragonBurst=0;},1000);p._dragonTimer=0;}}},
+    {id:'ryujin_scale',name:'龍神の鱗鎧',rarity:'gold',effect:'威力+0.6、15秒ごとに全敵に最大HP12%ダメ+スロー3秒',apply:p=>{p.power+=0.6;},tick:(p,dt)=>{p._ryujinTimer=(p._ryujinTimer||0)+dt;if(p._ryujinTimer>=15){game.goldExplosion(0.12);game.slowTimer=Math.max(game.slowTimer,3);p._ryujinTimer=0;}}},
+    {id:'king_robe',name:'王の装束',rarity:'platinum',effect:'威力+0.5、発射速度+0.1、サイズ1.25倍、25秒ごとに5秒間威力・発射速度2倍',apply:p=>{p.power+=0.5;p.fireRate+=0.1;p.bulletSize*=1.25;},tick:(p,dt)=>{p._kingTimer=(p._kingTimer||0)+dt;if(p._kingTimer>=25){p._kingBurst=true;setTimeout(()=>{p._kingBurst=false;},5000);p._kingTimer=0;}}},
+    {id:'amaterasu_robe',name:'天照の装束',rarity:'platinum',effect:'威力+0.6、発射速度+0.1、15秒ごとに10秒間ゴールド獲得2倍＋全弾爆発付与',apply:p=>{p.power+=0.6;p.fireRate+=0.1;},tick:(p,dt)=>{p._amaterasuTimer=(p._amaterasuTimer||0)+dt;if(p._amaterasuTimer>=15){p._amaterasuBurst=true;setTimeout(()=>{p._amaterasuBurst=false;},10000);p._amaterasuTimer=0;}}},
+    {id:'undying_armor',name:'不死の鎧',rarity:'platinum',gachaOnly:true,effect:'威力+0.4、復活+2回、復活時に周囲爆発',apply:p=>{p.power+=0.4;p.revive=true;p.reviveCount=(p.reviveCount||1)+2;}},
+    {id:'shura_armor',name:'修羅の鎧',rarity:'gold',hardOnly:true,effect:'威力+0.7、ハードモード中のみ：俊敏・装甲敵撃破時ジェム+2',apply:p=>{p.power+=0.7;p.hardKillBonus=true;}},
+  ],
+  feet: [
+    {id:'sandals',name:'サンダル',rarity:'white',effect:'威力+0.1',apply:p=>{p.power+=0.1;}},
+    {id:'socks',name:'靴下',rarity:'white',effect:'発射速度+0.05',apply:p=>{p.fireRate+=0.05;}},
+    {id:'waraji',name:'草鞋',rarity:'white',effect:'ジェム獲得+1（撃破時）',apply:p=>{p.bonusGem=(p.bonusGem||0)+1;}},
+    {id:'iron_shoes',name:'鉄の靴',rarity:'blue',effect:'威力+0.25',apply:p=>{p.power+=0.25;}},
+    {id:'quick_feet',name:'瞬足',rarity:'blue',effect:'全スキルCT×0.97',apply:p=>{p.skillCDMult=(p.skillCDMult||1)*0.97;}},
+    {id:'tights',name:'タイツ',rarity:'blue',effect:'発射速度+0.1',apply:p=>{p.fireRate+=0.1;}},
+    {id:'kappa_flipper',name:'河童の水掻き',rarity:'blue',effect:'発射速度+0.08、水球ダメ+30%',apply:p=>{p.fireRate+=0.08;p.waterBallMult=(p.waterBallMult||1)*1.30;}},
+    {id:'lavender',name:'ラベンダー',rarity:'purple',effect:'9秒ごとに1秒間発射速度3倍',apply:p=>{},tick:(p,dt)=>{p._lavTimer=(p._lavTimer||0)+dt;if(p._lavTimer>=9){p._lavBurst=true;setTimeout(()=>{p._lavBurst=false;},1000);p._lavTimer=0;}}},
+    {id:'sonic_shoes',name:'ソニック靴',rarity:'purple',effect:'発射速度+0.3',apply:p=>{p.fireRate+=0.3;}},
+    {id:'tengu_geta',name:'天狗の下駄',rarity:'purple',effect:'全スキルCT×0.90、威力+0.15',apply:p=>{p.skillCDMult=(p.skillCDMult||1)*0.90;p.power+=0.15;}},
+    {id:'king_feet',name:'キング足',rarity:'gold',effect:'7秒ごとに全敵に現在HP10%ダメージ',apply:p=>{},tick:(p,dt)=>{p._kfTimer=(p._kfTimer||0)+dt;if(p._kfTimer>=7){game.goldExplosion(0.10);p._kfTimer=0;}}},
+    {id:'diamond_feet',name:'ダイヤの足',rarity:'gold',effect:'威力+0.75、発射速度+0.25',apply:p=>{p.power+=0.75;p.fireRate+=0.25;}},
+    {id:'raijin_boots',name:'雷神の靴',rarity:'gold',effect:'発射速度+0.3、8秒ごとに全敵に稲妻（HP8%ダメ×敵数）',apply:p=>{p.fireRate+=0.3;},tick:(p,dt)=>{p._raijinTimer=(p._raijinTimer||0)+dt;if(p._raijinTimer>=8){const n=game.enemies.length;game.enemies.slice().forEach(e=>{game.applyPctDmg(e,0.08);spawnParticleBurst(game,e.x,e.y,6,'#ffe066');});p._raijinTimer=0;}}},
+    {id:'super_king_feet',name:'超キング足',rarity:'platinum',effect:'威力+0.5、発射速度+0.1、サイズ1.25倍、7秒ごとに全敵に現在HP15%ダメージ',apply:p=>{p.power+=0.5;p.fireRate+=0.1;p.bulletSize*=1.25;},tick:(p,dt)=>{p._skfTimer=(p._skfTimer||0)+dt;if(p._skfTimer>=7){game.goldExplosion(0.15);p._skfTimer=0;}}},
+    {id:'susanoo_legs',name:'スサノオの脚甲',rarity:'platinum',effect:'威力+0.5、発射速度+0.15、10秒ごとに全敵即ノックバック+HP10%ダメ+2秒停止',apply:p=>{p.power+=0.5;p.fireRate+=0.15;},tick:(p,dt)=>{p._susanooTimer=(p._susanooTimer||0)+dt;if(p._susanooTimer>=10){game.empTimer=Math.max(game.empTimer,2);game.goldExplosion(0.10);game.freezeEnemies(2);p._susanooTimer=0;}}},
+    {id:'divine_greaves',name:'神速の脚甲',rarity:'platinum',gachaOnly:true,effect:'発射速度+0.4、全スキルCT×0.8、弾速1.5倍',apply:p=>{p.fireRate+=0.4;p.skillCDMult=(p.skillCDMult||1)*0.8;p.bulletSpeedMult=(p.bulletSpeedMult||1)*1.5;}},
+    {id:'kirin_legs',name:'麒麟の脚甲',rarity:'gold',hardOnly:true,effect:'発射速度+0.35、全スキルCT×0.85、俊敵に与ダメ+30%',apply:p=>{p.fireRate+=0.35;p.skillCDMult=(p.skillCDMult||1)*0.85;p.antiAgileMult=1.30;}},
+  ]
+};
+
+const SHOP_SKILLS = [
+  {id:'power_up',name:'威力UP',desc:'攻撃威力+0.25',basePrice:100,priceScale:1.25,max:999,type:'stackable',apply:(p,lvl)=>{p.power+=0.25;}},
+  {id:'fire_rate_up',name:'連射UP',desc:'発射速度+0.1（最大15回）',basePrice:100,priceScale:1.5,max:15,type:'stackable',apply:(p,lvl)=>{p.fireRate+=0.1;}},
+  {id:'bullet_size',name:'弾サイズ',desc:'弾サイズ×1.1（最大10回）',basePrice:100,priceScale:1.5,max:10,type:'stackable',apply:(p,lvl)=>{p.bulletSize*=1.1;}},
+  {id:'poison',name:'毒',desc:'30%で毒弾。0.1秒ごとに-0.1、HP-0.1%',price:500,type:'once',super:'super_poison',apply:(p)=>{p.hasPoison=true;}},
+  {id:'super_poison',name:'猛毒',desc:'30%で猛毒。最大HP-1%、1ダメ/0.1s',price:6000,type:'super',apply:(p)=>{p.hasSuperPoison=true;p.hasPoison=false;}},
+  {id:'missile',name:'ミサイル',desc:'4秒ごとに敵狙い爆発。最大HP15%+5ダメ',price:1500,type:'once',super:'super_missile',apply:(p)=>{p.hasMissile=true;}},
+  {id:'super_missile',name:'核ミサイル',desc:'4秒ごとに核爆発。最大HP25%+100ダメ',price:30000,type:'super',apply:(p)=>{p.hasSuperMissile=true;p.hasMissile=false;}},
+  {id:'chomp',name:'噛み砕き',desc:'5秒ごとに敵1体に5ダメ（ガブリ！）',price:400,type:'once',super:'super_chomp',apply:(p)=>{p.hasChomp=true;}},
+  {id:'super_chomp',name:'ライオン',desc:'5秒ごとに敵1体に最大HP40%+50ダメ（ガブリ！）',price:6000,type:'super',apply:(p)=>{p.hasSuperChomp=true;p.hasChomp=false;}},
+  {id:'laser',name:'横薙レーザー',desc:'画面中央を横断。当たった敵に4ダメ(1回)',price:1500,type:'once',super:'super_laser',apply:(p)=>{p.hasLaser=true;}},
+  {id:'super_laser',name:'灼熱レーザー',desc:'画面中央横断。最大HP10%+50ダメ(1回)',price:10000,type:'super',apply:(p)=>{p.hasSuperLaser=true;p.hasLaser=false;}},
+  {id:'beam',name:'高出力ビーム',desc:'7秒ごとに2秒間、正面に青ビーム(0.5/0.1s)',price:1800,type:'once',super:'super_beam',apply:(p)=>{p.hasBeam=true;}},
+  {id:'super_beam',name:'破滅ビーム',desc:'7秒ごとに3.5秒間、黄金ビーム(3+HP0.8%/0.1s)',price:15000,type:'super',apply:(p)=>{p.hasSuperBeam=true;p.hasBeam=false;}},
+  {id:'blade_wave',name:'刀波',desc:'6秒ごとに衝撃波。4ダメ+最大HP5%',price:1200,type:'once',super:'super_blade',apply:(p)=>{p.hasBladeWave=true;}},
+  {id:'super_blade',name:'剣豪',desc:'6秒ごとに衝撃波。40ダメ+最大HP15%',price:8000,type:'super',apply:(p)=>{p.hasSuperBlade=true;p.hasBladeWave=false;}},
+  {id:'eternity',name:'永遠',desc:'画面中央に常時ゾーン。4ダメ+HP0.8%/0.1s',price:100000,type:'once',apply:(p)=>{p.hasEternity=true;}},
+  {id:'ice_bullet',name:'氷結停止弾',desc:'10%で弾が凍結弾。敵を0.8秒フリーズ',price:800,type:'once',apply:(p)=>{p.hasIce=true;}},
+  {id:'piercing',name:'貫通弾',desc:'弾が敵を貫通する',price:1400,type:'once',apply:(p)=>{p.hasPiercing=true;}},
+  {id:'ricochet',name:'跳弾',desc:'5秒ごとに反射弾発射。最大HP35%ダメ(5秒消失)',price:750,type:'once',apply:(p)=>{p.hasRicochet=true;}},
+  {id:'critical',name:'クリティカル',desc:'25%でダメージ3倍（赤弾）',price:800,type:'once',super:'super_critical',apply:(p)=>{p.hasCritical=true;}},
+  {id:'super_critical',name:'超クリティカル',desc:'30%でダメージ4倍（濃赤弾）',price:25000,type:'super',apply:(p)=>{p.hasSuperCritical=true;p.hasCritical=false;}},
+  {id:'black_hole',name:'ブラックホール',desc:'4%で即死（ボス:最大HP5%）弾が黒白',price:1500,type:'once',apply:(p)=>{p.hasBlackHole=true;}},
+  {id:'double_gun',name:'二連装銃',desc:'弾の発射数2',price:2000,type:'once',super:'triple_gun',apply:(p)=>{p.bulletCount=2;}},
+  {id:'triple_gun',name:'三連装銃',desc:'弾の発射数3',price:30000,type:'super',apply:(p)=>{p.bulletCount=3;}},
+  {id:'gravity_zone',name:'重力ゾーン',desc:'画面下部に青ゾーン。敵速度40%減',price:1000,type:'once',super:'super_gravity',apply:(p)=>{p.hasGravity=true;}},
+  {id:'super_gravity',name:'超重力ゾーン',desc:'画面下部に濃青ゾーン。敵速度60%減',price:15000,type:'super',apply:(p)=>{p.hasSuperGravity=true;p.hasGravity=false;}},
+  {id:'rose',name:'バラの香り',desc:'8秒に1回3秒間、威力2倍',price:750,type:'once',super:'super_rose',apply:(p)=>{p.hasRose=true;}},
+  {id:'super_rose',name:'花束の香り',desc:'8秒に1回3.5秒間、威力3.5倍',price:10000,type:'super',apply:(p)=>{p.hasSuperRose=true;p.hasRose=false;}},
+  {id:'greed',name:'強欲',desc:'敵撃破のお金+10%（最大10回）',basePrice:800,priceScale:1.5,max:10,type:'stackable',apply:(p,lvl)=>{p.goldMult=(p.goldMult||1)+0.10;}},
+  {id:'explosive',name:'爆発弾',desc:'弾が敵に当たると小爆発（周囲にもダメ50%）',price:1800,type:'once',super:'super_explosive',apply:(p)=>{p.hasExplosive=true;}},
+  {id:'super_explosive',name:'核弾頭',desc:'爆発範囲2倍・周囲ダメ100%',price:25000,type:'super',apply:(p)=>{p.hasSuperExplosive=true;p.hasExplosive=false;}},
+  {id:'curse',name:'呪い',desc:'敵出現0.5秒後にHP-10%（呪いエフェクト）',price:1500,type:'once',super:'super_curse',apply:(p)=>{p.hasCurse=true;}},
+  {id:'super_curse',name:'死の呪い',desc:'敵出現0.5秒後にHP-25%（強化エフェクト）',price:27500,type:'super',apply:(p)=>{p.hasSuperCurse=true;p.hasCurse=false;}},
+  {id:'split_bullet',name:'分裂弾',desc:'弾が敵に当たると2発に分裂（左右45°）',price:2200,type:'once',super:'super_split',apply:(p)=>{p.hasSplitBullet=true;}},
+  {id:'super_split',name:'爆裂分裂弾',desc:'弾が当たると4発に分裂（90°ずつ）',price:28000,type:'super',apply:(p)=>{p.hasSuperSplit=true;p.hasSplitBullet=false;}},
+  {id:'chain_lightning',name:'連鎖稲妻',desc:'弾命中時20%で隣の敵にHP6%連鎖（最大3連）',price:1800,type:'once',super:'super_chain',apply:(p)=>{p.hasChainLightning=true;}},
+  {id:'super_chain',name:'神鳴連鎖',desc:'弾命中時35%でHP12%連鎖（最大5連）',price:22000,type:'super',apply:(p)=>{p.hasSuperChain=true;p.hasChainLightning=false;}},
+];
+
+// =====================================================
+// ACTIVE SKILLS DATA  (CT = 元の値+1秒)
+// =====================================================
+// ドロップ系 (敵撃破1%でドロップ)
+const DROP_ACTIVE_SKILLS=[
+  {id:'grenade',    name:'手榴弾',   emoji:'💣', desc:'全敵に20ダメ+HP10%', ct:11,
+   activate(g){g.enemies.slice().forEach(e=>{g.applyPctDmg(e,0.10,20);});spawnParticleBurst(g,canvas.width/2,canvas.height/2,30,'#f97316');}},
+  {id:'timestop',   name:'時間凍結', emoji:'❄️', desc:'3秒間全敵停止',      ct:16,
+   activate(g){g.freezeEnemies(3);}},
+  {id:'berserk',    name:'バーサーク',emoji:'🔥', desc:'5秒間威力×3・発射速度×2', ct:16,
+   activate(g){g.player._berserk=true;setTimeout(()=>{g.player._berserk=false;},5000);}},
+  {id:'landmine',   name:'地雷設置', emoji:'💥', desc:'下部に地雷3個。触れた敵50ダメ', ct:13,
+   activate(g){[-canvas.width*0.3,0,canvas.width*0.3].forEach(ox=>{g.mines.push({x:canvas.width/2+ox,y:g.getGOLine()-22,r:15,alive:true});});}},
+  {id:'meteor',     name:'隕石召喚', emoji:'☄️', desc:'3か所に隕石。HP20%+30ダメ', ct:13,
+   activate(g){for(let i=0;i<3;i++){const te=g.enemies.length?g.enemies[Math.floor(Math.random()*g.enemies.length)]:null;const tx=te?te.x:Math.random()*canvas.width;const ty=te?te.y:canvas.height/2;g.meteors.push({x:tx-canvas.height*0.4,y:-60,tx,ty,spd:750,r:16,done:false,pctDmg:0.20,flatDmg:30});}}},
+  {id:'slow',       name:'スロー',   emoji:'🐌', desc:'5秒間全敵速度50%減', ct:11,
+   activate(g){g.slowTimer=Math.max(g.slowTimer,5);}},
+  {id:'shield',     name:'シールド', emoji:'🛡️', desc:'3秒間GOライン無効',   ct:16,
+   activate(g){g.shieldTimer=Math.max(g.shieldTimer,3);}},
+  {id:'scatter',    name:'分身弾',   emoji:'✨', desc:'5秒間弾が拡散(前方扇)',ct:13,
+   activate(g){g.scatterTimer=Math.max(g.scatterTimer,5);}},
+  {id:'emp',        name:'電磁パルス',emoji:'⚡', desc:'全敵を2秒間上へ押し戻す', ct:11,
+   activate(g){g.empTimer=Math.max(g.empTimer,2);}},
+  {id:'thunder',    name:'雷撃',     emoji:'🌩️', desc:'最もHPが多い敵にHP50%ダメ', ct:9,
+   activate(g){if(!g.enemies.length)return;const t=g.enemies.reduce((a,b)=>a.maxHP>b.maxHP?a:b);spawnParticleBurst(g,t.x,t.y,15,'#fbbf24');g.applyPctDmg(t,0.5);}},
+  {id:'oni_strike',  name:'鬼の一撃', emoji:'👹', desc:'最大HPが最も高い敵に即死級大ダメージ（HP80%）', ct:14,
+   activate(g){if(!g.enemies.length)return;const t=g.enemies.reduce((a,b)=>a.maxHP>b.maxHP?a:b);spawnParticleBurst(g,t.x,t.y,30,'#ff4400');spawnParticleBurst(g,t.x,t.y,20,'#ffaa00');g.applyPctDmg(t,0.80,100);}},
+  {id:'shura_rage',  name:'修羅の怒り', emoji:'🔱', hardOnly:true, desc:'🔥ハード限定: 8秒間全弾ダメ×2・俊敏敵を即停止・装甲無効化', ct:18,
+   activate(g){g.shuraRageTimer=Math.max(g.shuraRageTimer||0,8);g.armorBreakTimer=Math.max(g.armorBreakTimer,8);g.freezeEnemies(1);}},
+];
+
+// ショップ系 (50ジェムで購入)
+const SHOP_ACTIVE_SKILLS=[
+  {id:'laser_cannon',  shopOnly:true, name:'レーザー砲',      emoji:'🔵', desc:'3秒間全敵貫通ビーム 5ダメ/0.1s',  ct:13,
+   activate(g){g.laserCannonTimer=Math.max(g.laserCannonTimer,3);g.laserCannonTick=0;}},
+  {id:'blackhole_s',   shopOnly:true, name:'ブラックホール',   emoji:'🌑', desc:'5秒間中央に引き寄せ+HP5%/s',    ct:16,
+   activate(g){g.bhTimer=Math.max(g.bhTimer,5);}},
+  {id:'sanctuary',     shopOnly:true, name:'聖域',            emoji:'✝️', desc:'5秒間自機周囲ダメゾーン HP8%/s',  ct:11,
+   activate(g){g.sanctuaryTimer=Math.max(g.sanctuaryTimer,5);g.sanctuaryTick=0;}},
+  {id:'nuke',          shopOnly:true, name:'核爆発',          emoji:'☢️', desc:'全敵HP30%+50ダメ',               ct:16,
+   activate(g){g.enemies.slice().forEach(e=>{g.applyPctDmg(e,0.30,50);});spawnParticleBurst(g,canvas.width/2,canvas.height/2,50,'#ef4444');}},
+  {id:'turbo',         shopOnly:true, name:'時間加速',         emoji:'🚀', desc:'5秒間発射速度×4',                ct:11,
+   activate(g){g.player._turbo=true;setTimeout(()=>{g.player._turbo=false;},5000);}},
+  {id:'scatter360',    shopOnly:true, name:'分裂弾幕',         emoji:'🌟', desc:'5秒間360度に弾発射',              ct:13,
+   activate(g){g.scatter360Timer=Math.max(g.scatter360Timer,5);g.scatter360Fire=0;}},
+  {id:'divine',        shopOnly:true, name:'天罰',             emoji:'⚡', desc:'全敵にHP15%ダメ(稲妻)',           ct:9,
+   activate(g){g.enemies.slice().forEach(e=>{spawnParticleBurst(g,e.x,e.y,8,'#fbbf24');g.applyPctDmg(e,0.15);})}},
+  {id:'armorbreak',    shopOnly:true, name:'鉄壁破砕',         emoji:'🔨', desc:'10秒間装甲敵ダメ無効解除',        ct:16,
+   activate(g){g.armorBreakTimer=Math.max(g.armorBreakTimer,10);}},
+  {id:'overcharge',    shopOnly:true, name:'オーバーチャージ', emoji:'💠', desc:'8秒間弾サイズ×3・貫通付与',        ct:13,
+   activate(g){g.overchargeTimer=Math.max(g.overchargeTimer,8);}},
+  {id:'slash',         shopOnly:true, name:'時空裂断',          emoji:'⚔️', desc:'自機X座標を縦断。ライン上敵即死',  ct:16,
+   activate(g){g.slashX=g.player.x;g.slashTimer=0.5;g.enemies.slice().forEach(e=>{if(Math.abs(e.x-g.player.x)<28){e.hp=0;g.killEnemy(e);}});}},
+  {id:'reifuda',       shopOnly:true, name:'霊符',              emoji:'📜', desc:'8秒間全弾に呪い付与（命中敵のHP5%/s、5秒間）', ct:14,
+   activate(g){g.reifudaTimer=Math.max(g.reifudaTimer||0,8);}},
+];
+
+// ガチャ限定アクティブスキル
+const GACHA_ACTIVE_SKILLS=[
+  {id:'time_master', name:'時の支配者', emoji:'⏳', gachaOnly:true, desc:'10秒間全敵超スロー(速度10%)＋自分の発射速度×2', ct:20,
+   activate(g){g.timeMasterTimer=Math.max(g.timeMasterTimer||0,10);}},
+];
+
+const ALL_ACTIVE=[...DROP_ACTIVE_SKILLS,...SHOP_ACTIVE_SKILLS,...GACHA_ACTIVE_SKILLS];
+function getActiveById(id){return ALL_ACTIVE.find(s=>s.id===id);}
+function spawnParticleBurst(g,x,y,n,color){
+  // メインスパーク
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,s=100+Math.random()*300;
+    g.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:3+Math.random()*5,color,alpha:1,life:0.8+Math.random()*0.4});
+  }
+  // 大きい光球（ドーン感）
+  for(let i=0;i<Math.ceil(n/4);i++){
+    const a=Math.random()*Math.PI*2,s=40+Math.random()*120;
+    g.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:8+Math.random()*8,color:'rgba(255,255,200,0.7)',alpha:1,life:0.4});
+  }
+  // リング（衝撃波的）
+  g.particles.push({x,y,vx:0,vy:0,r:6,color,alpha:0.8,life:0.35,ring:true,ringR:0,ringMax:60+n*2});
+}
+
+// =====================================================
+// SAVE DATA
+// =====================================================
+function getSave(){
+  try{
+    const d=localStorage.getItem('sgt2');
+    const def={
+      inventory:[],equipped:{head:null,body:null,feet:null},
+      bestScore:0,hardBestScore:0,
+      gems:0,activeOwned:[],activeEquipped:[null,null,null],
+      // 装備・スキルレベル
+      equipLevels:{},   // {equipId: level}  MAX 10
+      equipExp:{},      // {equipId: exp}     10で1レベルアップ
+      skillLevels:{},   // {skillId: level}   MAX 10
+      skillExp:{},      // {skillId: exp}
+      // 統計
+      stats:{totalKills:0,totalPlayTime:0,totalGames:0,bestTime:0,totalGems:0,hardGames:0,hardBestTime:0},
+      // 実績（解除済みIDリスト）
+      achievements:[],
+      // デイリーミッション
+      daily:{date:'',missions:[],cleared:[]},
+    };
+    if(!d)return def;
+    const parsed=JSON.parse(d);
+    parsed.stats=Object.assign({totalKills:0,totalPlayTime:0,totalGames:0,bestTime:0,totalGems:0,hardGames:0,hardBestTime:0},parsed.stats||{});
+    parsed.achievements=parsed.achievements||[];
+    parsed.daily=parsed.daily||{date:'',missions:[],cleared:[]};
+    parsed.equipLevels=parsed.equipLevels||{};
+    parsed.equipExp=parsed.equipExp||{};
+    parsed.skillLevels=parsed.skillLevels||{};
+    parsed.skillExp=parsed.skillExp||{};
+    parsed.hardBestScore=parsed.hardBestScore||0;
+    // inventoryのslotフィールドが欠けている古いデータを修復
+    const allEquipFlat=[
+      ...(EQUIPMENT_DATA.head||[]).map(e=>({...e,slot:'head'})),
+      ...(EQUIPMENT_DATA.body||[]).map(e=>({...e,slot:'body'})),
+      ...(EQUIPMENT_DATA.feet||[]).map(e=>({...e,slot:'feet'})),
+    ];
+    if(parsed.inventory){
+      parsed.inventory=parsed.inventory.map(item=>{
+        if(item.slot)return item;
+        const master=allEquipFlat.find(e=>e.id===item.id);
+        return master?{...item,slot:master.slot}:item;
+      });
+    }
+    return {...def,...parsed};
+  }catch(e){return{inventory:[],equipped:{head:null,body:null,feet:null},bestScore:0,gems:0,activeOwned:[],activeEquipped:[null,null,null],equipLevels:{},equipExp:{},skillLevels:{},skillExp:{},stats:{totalKills:0,totalPlayTime:0,totalGames:0,bestTime:0,totalGems:0},achievements:[],daily:{date:'',missions:[],cleared:[]}};}
+}
+function setSave(s){try{localStorage.setItem('sgt2',JSON.stringify(s));}catch(e){}}
+
+// ===== LEVEL UP SYSTEM =====
+const EQUIP_MAX_LV=10;
+const SKILL_MAX_LV=10;
+
+// 装備を1つ取得したとき：新規なら入手、所持済みならLv UP（MAX10）
+function acquireEquip(equipId){
+  const lv=saveData.equipLevels[equipId]||0;
+  if(lv>=EQUIP_MAX_LV) return 'max';
+  saveData.equipLevels[equipId]=(lv+1);
+  return 'lvup'; // 即レベルアップ
+}
+
+// スキルを1つ取得したとき：新規なら入手、所持済みならLv UP（MAX10）
+function acquireSkill(skillId){
+  const lv=saveData.skillLevels[skillId]||0;
+  if(lv>=SKILL_MAX_LV) return 'max';
+  saveData.skillLevels[skillId]=(lv+1);
+  return 'lvup';
+}
+
+// 装備の実効レベルボーナス（威力+0.25/lv）
+function getEquipLvBonus(equipId){ return (saveData.equipLevels[equipId]||0)*0.25; }
+
+// スキルの実効CT（CT - 0.25*lv、最小1秒）
+function getSkillCT(sk){ return Math.max(1, sk.ct - (saveData.skillLevels[sk.id]||0)*0.25); }
+
+// レベルアップ通知（戦闘中）
+function showLvUpNotif(name, type, lv){
+  const notif=document.createElement('div');
+  notif.className='drop-notif';
+  notif.style.borderColor='#fbbf24';
+  notif.style.background='rgba(30,40,80,0.97)';
+  notif.innerHTML=`<span style="color:#fbbf24">⬆ LEVEL UP!</span> ${name}<br><small style="color:#06d6a0;">Lv <b>${lv}</b> → ${type==='equip'?`威力+${(lv*0.25).toFixed(2)}`:`CT -${(lv*0.25).toFixed(2)}秒`}</small>`;
+  const ui=document.getElementById('gameUI');
+  if(ui) ui.appendChild(notif);
+  setTimeout(()=>notif.remove(),3500);
+}
+// メニュー用レベルアップ通知
+function showMenuLvUpNotif(name, lv){
+  const el=document.createElement('div');
+  el.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:9999;background:rgba(20,30,60,0.97);border:2px solid #fbbf24;border-radius:10px;padding:10px 20px;color:#fbbf24;font-weight:900;font-size:14px;pointer-events:none;';
+  el.textContent=`⬆ ${name} Lv${lv}にアップ！`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),2500);
+}
+
+let saveData=getSave();
+
+// =====================================================
+// RARITY HELPERS
+// =====================================================
+function rollRarity(){
+  const total=Object.values(RARITY_WEIGHTS).reduce((a,b)=>a+b,0);
+  let r=Math.random()*total;
+  for(const[k,v] of Object.entries(RARITY_WEIGHTS)){r-=v;if(r<=0)return k;}
+  return 'white';
+}
+function rarityColor(r){return RARITY_COLORS[r]||'#fff';}
+function rarityName(r){return RARITY_NAMES[r]||r;}
+
+function rollEquipDrop(){
+  const rarity=rollRarity();
+  const slots=Object.keys(EQUIPMENT_DATA);
+  const slot=slots[Math.floor(Math.random()*slots.length)];
+  // ハードモード限定はハードモード中のみ出る、通常時は除外
+  const pool=EQUIPMENT_DATA[slot].filter(e=>e.rarity===rarity&&!e.gachaOnly&&(!e.hardOnly||game.hardMode));
+  if(!pool.length)return null;
+  const eq=pool[Math.floor(Math.random()*pool.length)];
+  return {id:eq.id,slot,rarity,name:eq.name,effect:eq.effect};
+}
+
+// =====================================================
+// MENU UI
+// =====================================================
+function updateMenuUI(){
+  document.getElementById('menuBestScore').textContent=saveData.bestScore||0;
+  document.getElementById('menuGemCount').textContent=saveData.gems||0;
+  // 実績バフ表示
+  const b=getAchievementBonuses();
+  const bonusParts=[];
+  if(b.power>0) bonusParts.push(`威力+${b.power.toFixed(1)}`);
+  if(b.fireRate>0) bonusParts.push(`連射+${b.fireRate.toFixed(2)}`);
+  if(b.goldMult>0) bonusParts.push(`お金+${Math.round(b.goldMult*100)}%`);
+  const bonusEl=document.getElementById('menuAchBonus');
+  if(bonusEl) bonusEl.textContent=bonusParts.length?`🏆 ${bonusParts.join(' ')}`:'';
+  updateSlotDisplays();
+  updateActiveSlotDisplays();
+}
+
+function updateActiveSlotDisplays(){
+  for(let i=0;i<3;i++){
+    const id=saveData.activeEquipped[i];
+    const el=document.getElementById(`aslot${i}Name`);
+    const slot=document.getElementById(`aslot${i}`);
+    if(id){
+      const sk=getActiveById(id);
+      const lv=saveData.skillLevels[id]||0;
+      const lvStr=lv>0?`<span style="font-size:8px;color:#fbbf24;"> Lv${lv}</span>`:'';
+      el.innerHTML=sk?`${sk.emoji}<br>${sk.name}${lvStr}`:'—';
+      el.style.fontSize='10px';
+      slot.classList.add('filled');
+    } else {
+      el.innerHTML='—';
+      el.style.fontSize='';
+      slot.classList.remove('filled');
+    }
+  }
+}
+
+// ===== GEM SHOP =====
+function openGemShop(){
+  renderGemShop();
+  document.getElementById('gemShopModal').classList.remove('hidden');
+}
+function closeGemShop(){
+  document.getElementById('gemShopModal').classList.add('hidden');
+  updateMenuUI();
+}
+function renderGemShop(){
+  document.getElementById('gemShopBal').textContent=saveData.gems||0;
+  document.getElementById('gemShopGrid').innerHTML=SHOP_ACTIVE_SKILLS.map(sk=>{
+    const owned=saveData.activeOwned.includes(sk.id);
+    const lv=saveData.skillLevels[sk.id]||0;
+    const isMax=lv>=SKILL_MAX_LV;
+    const canAffordNew=(saveData.gems||0)>=50;
+    const canAffordLvUp=(saveData.gems||0)>=25;
+    const effectiveCT=getSkillCT(sk);
+    if(!owned){
+      const cls=canAffordNew?'':'cant-afford';
+      return `<div class="gem-item ${cls}" onclick="${canAffordNew?`buyGemSkill('${sk.id}')`:''}" style="cursor:${canAffordNew?'pointer':'not-allowed'}">
+        <div class="gi-emoji">${sk.emoji}</div>
+        <div class="gi-name">${sk.name}</div>
+        <div class="gi-desc">${sk.desc}</div>
+        <div class="gi-ct">CT: ${sk.ct}秒</div>
+        <div class="gi-price">💎 50</div>
+      </div>`;
+    } else if(isMax){
+      return `<div class="gem-item owned">
+        <div class="gi-owned-badge">MAX Lv${SKILL_MAX_LV}</div>
+        <div class="gi-emoji">${sk.emoji}</div>
+        <div class="gi-name">${sk.name}</div>
+        <div class="gi-desc">${sk.desc}</div>
+        <div class="gi-ct">CT: ${effectiveCT.toFixed(2)}秒 <span style="color:#4ade80">(Lv${lv})</span></div>
+        <div class="gi-price" style="color:#fbbf24">✓ MAX</div>
+      </div>`;
+    } else {
+      const cls=canAffordLvUp?'owned':'owned cant-afford';
+      const nextCT=Math.max(1,effectiveCT-0.25).toFixed(2);
+      return `<div class="gem-item ${cls}" onclick="${canAffordLvUp?`lvUpGemSkill('${sk.id}')`:''}" style="cursor:${canAffordLvUp?'pointer':'not-allowed'}">
+        <div class="gi-owned-badge">Lv${lv} → 💎25でLv${lv+1}</div>
+        <div class="gi-emoji">${sk.emoji}</div>
+        <div class="gi-name">${sk.name}</div>
+        <div class="gi-desc">${sk.desc}</div>
+        <div class="gi-ct">CT: ${effectiveCT.toFixed(2)}秒 → Lv${lv+1}で${nextCT}秒</div>
+        <div class="gi-price" style="color:#fbbf24">💎 25 でLv UP</div>
+      </div>`;
+    }
+  }).join('');
+}
+function buyGemSkill(id){
+  if((saveData.gems||0)<50||saveData.activeOwned.includes(id))return;
+  saveData.gems-=50;
+  saveData.activeOwned.push(id);
+  setSave(saveData);
+  renderGemShop();
+}
+function lvUpGemSkill(id){
+  if((saveData.gems||0)<25)return;
+  const lv=saveData.skillLevels[id]||0;
+  if(lv>=SKILL_MAX_LV)return;
+  saveData.gems-=25;
+  acquireSkill(id);
+  setSave(saveData);
+  const newLv=saveData.skillLevels[id]||0;
+  showMenuLvUpNotif(SHOP_ACTIVE_SKILLS.find(s=>s.id===id)?.name||id, newLv);
+  renderGemShop();
+}
+
+// ===== ハードモード =====
+let hardModeEnabled=false;
+function toggleHardMode(){
+  hardModeEnabled=!hardModeEnabled;
+  const toggle=document.getElementById('hardModeToggle');
+  const label=document.getElementById('hardModeLabel');
+  if(hardModeEnabled){
+    toggle.classList.add('hard-on');
+    label.textContent='ON';
+    label.style.color='#ffaaaa';
+  } else {
+    toggle.classList.remove('hard-on');
+    label.textContent='OFF';
+    label.style.color='#ff4444';
+  }
+}
+
+// ===== 開発者モード =====
+let devModeActive=false;
+function openDevMode(){
+  document.getElementById('devCodeInput').value='';
+  document.getElementById('devCodeMsg').textContent='';
+  document.getElementById('devModeModal').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('devCodeInput').focus(),100);
+}
+function closeDevMode(){
+  document.getElementById('devModeModal').classList.add('hidden');
+}
+function devCodeCheck(){
+  const val=document.getElementById('devCodeInput').value;
+  const msg=document.getElementById('devCodeMsg');
+  if(val==='03240324'){
+    devModeActive=true;
+    msg.innerHTML=`<span style="color:#4ade80;font-weight:900;">✓ 開発者モード ON！<br>戦闘開始時所持金 1,000,000<br><small style="color:#8aabcc;">装備・スキルは戦闘内で全解放（セーブされません）</small></span>`;
+    updateMenuUI();
+    setTimeout(closeDevMode,2500);
+  } else if(val.length>=8){
+    msg.innerHTML='<span style="color:#f87171;">✗ コードが違います</span>';
+  }
+}
+// reward: ジェム即時報酬  bonus*: 永続バフ（全実績合算でゲーム開始時に適用）
+const ACHIEVEMENTS=[
+  // 累計撃破
+  {id:'kill100',   name:'百鬼夜行',      desc:'累計100体撃破',    icon:'💀', req:s=>s.totalKills>=100,
+   rewardGems:10,  bonusPower:0.1,  bonusFireRate:0,   bonusGoldMult:0},
+  {id:'kill500',   name:'大虐殺',        desc:'累計500体撃破',    icon:'💀', req:s=>s.totalKills>=500,
+   rewardGems:20,  bonusPower:0.1,  bonusFireRate:0,   bonusGoldMult:0},
+  {id:'kill2000',  name:'殲滅者',        desc:'累計2000体撃破',   icon:'💀', req:s=>s.totalKills>=2000,
+   rewardGems:50,  bonusPower:0.2,  bonusFireRate:0,   bonusGoldMult:0},
+  {id:'kill10000', name:'虐殺の神',      desc:'累計10000体撃破',  icon:'💀', req:s=>s.totalKills>=10000,
+   rewardGems:100, bonusPower:0.3,  bonusFireRate:0,   bonusGoldMult:0},
+  // 生存時間
+  {id:'time60',    name:'生存者',        desc:'1ゲームで60秒生存',   icon:'⏱️', req:s=>s.bestTime>=60,
+   rewardGems:10,  bonusPower:0,    bonusFireRate:0.05, bonusGoldMult:0},
+  {id:'time180',   name:'鉄壁の意志',   desc:'1ゲームで180秒生存',  icon:'⏱️', req:s=>s.bestTime>=180,
+   rewardGems:30,  bonusPower:0.1,  bonusFireRate:0.05, bonusGoldMult:0},
+  {id:'time300',   name:'不死身',        desc:'1ゲームで300秒生存',  icon:'⏱️', req:s=>s.bestTime>=300,
+   rewardGems:80,  bonusPower:0.2,  bonusFireRate:0.1,  bonusGoldMult:0},
+  {id:'time600',   name:'永遠の戦士',    desc:'1ゲームで600秒生存',  icon:'⏱️', req:s=>s.bestTime>=600,
+   rewardGems:150, bonusPower:0.3,  bonusFireRate:0.15, bonusGoldMult:0},
+  // プレイ回数
+  {id:'play10',    name:'常連',          desc:'10回プレイ',        icon:'🎮', req:s=>s.totalGames>=10,
+   rewardGems:10,  bonusPower:0,    bonusFireRate:0,    bonusGoldMult:0.05},
+  {id:'play50',    name:'廃人',          desc:'50回プレイ',        icon:'🎮', req:s=>s.totalGames>=50,
+   rewardGems:30,  bonusPower:0.1,  bonusFireRate:0,    bonusGoldMult:0.1},
+  {id:'play200',   name:'執念',          desc:'200回プレイ',       icon:'🎮', req:s=>s.totalGames>=200,
+   rewardGems:80,  bonusPower:0.1,  bonusFireRate:0.1,  bonusGoldMult:0.1},
+  // ジェム
+  {id:'gems200',   name:'宝石好き',      desc:'累計💎200個獲得',   icon:'💎', req:s=>s.totalGems>=200,
+   rewardGems:20,  bonusPower:0,    bonusFireRate:0,    bonusGoldMult:0.05},
+  {id:'gems1000',  name:'宝石王',        desc:'累計💎1000個獲得',  icon:'💎', req:s=>s.totalGems>=1000,
+   rewardGems:50,  bonusPower:0.1,  bonusFireRate:0,    bonusGoldMult:0.1},
+  // スコア
+  {id:'score5000', name:'強者',          desc:'スコア5000達成',    icon:'🏆', req:s=>saveData.bestScore>=5000,
+   rewardGems:20,  bonusPower:0.1,  bonusFireRate:0,    bonusGoldMult:0},
+  {id:'score30000',name:'覇者',          desc:'スコア30000達成',   icon:'🏆', req:s=>saveData.bestScore>=30000,
+   rewardGems:80,  bonusPower:0.2,  bonusFireRate:0.1,  bonusGoldMult:0},
+  {id:'score100000',name:'伝説',         desc:'スコア100000達成',  icon:'🏆', req:s=>saveData.bestScore>=100000,
+   rewardGems:200, bonusPower:0.3,  bonusFireRate:0.2,  bonusGoldMult:0},
+  // コレクション
+  {id:'equip10',   name:'コレクター',    desc:'装備を10個入手',    icon:'👑', req:()=>saveData.inventory.length>=10,
+   rewardGems:20,  bonusPower:0.1,  bonusFireRate:0,    bonusGoldMult:0},
+  {id:'equip30',   name:'装備の鬼',      desc:'装備を30個入手',    icon:'👑', req:()=>saveData.inventory.length>=30,
+   rewardGems:50,  bonusPower:0.2,  bonusFireRate:0.1,  bonusGoldMult:0},
+  {id:'skill5',    name:'スキルマスター',desc:'スキルを5種習得',   icon:'✨', req:()=>saveData.activeOwned.length>=5,
+   rewardGems:20,  bonusPower:0,    bonusFireRate:0.1,  bonusGoldMult:0},
+  {id:'skill15',   name:'全知全能',      desc:'スキルを15種習得',  icon:'✨', req:()=>saveData.activeOwned.length>=15,
+   rewardGems:50,  bonusPower:0.1,  bonusFireRate:0.2,  bonusGoldMult:0},
+  {id:'skillAll',  name:'万能の覚者',    desc:'全スキルを習得',    icon:'✨',
+   req:()=>{const total=DROP_ACTIVE_SKILLS.length+SHOP_ACTIVE_SKILLS.length+GACHA_ACTIVE_SKILLS.length;return saveData.activeOwned.length>=total;},
+   rewardGems:150, bonusPower:0.3,  bonusFireRate:0.3,  bonusGoldMult:0.2},
+  // ハードモード限定実績
+  {id:'hard_first',    name:'鬼への挑戦',     desc:'ハードモードでゲームをプレイ',         icon:'🔥', hard:true,
+   req:()=>(saveData.stats.hardGames||0)>=1,
+   rewardGems:30,  bonusPower:0.1,  bonusFireRate:0,    bonusGoldMult:0},
+  {id:'hard_survive60',name:'鬼の試練',       desc:'ハードモードで60秒生存',              icon:'🔥', hard:true,
+   req:()=>(saveData.stats.hardBestTime||0)>=60,
+   rewardGems:50,  bonusPower:0.1,  bonusFireRate:0.05, bonusGoldMult:0},
+  {id:'hard_survive180',name:'修羅の道',      desc:'ハードモードで180秒生存',             icon:'🔥', hard:true,
+   req:()=>(saveData.stats.hardBestTime||0)>=180,
+   rewardGems:100, bonusPower:0.2,  bonusFireRate:0.1,  bonusGoldMult:0},
+  {id:'hard_survive300',name:'地獄越え',      desc:'ハードモードで300秒生存',             icon:'🔥', hard:true,
+   req:()=>(saveData.stats.hardBestTime||0)>=300,
+   rewardGems:200, bonusPower:0.3,  bonusFireRate:0.2,  bonusGoldMult:0.1},
+  {id:'hard_score10000',name:'修羅の覇者',    desc:'ハードモードでスコア10000達成',       icon:'🏆', hard:true,
+   req:()=>(saveData.hardBestScore||0)>=10000,
+   rewardGems:80,  bonusPower:0.2,  bonusFireRate:0.1,  bonusGoldMult:0},
+  {id:'hard_score50000',name:'鬼神',          desc:'ハードモードでスコア50000達成',       icon:'🏆', hard:true,
+   req:()=>(saveData.hardBestScore||0)>=50000,
+   rewardGems:200, bonusPower:0.3,  bonusFireRate:0.15, bonusGoldMult:0.1},
+  {id:'hard_play10',   name:'鬼廃人',         desc:'ハードモードで10回プレイ',            icon:'🎮', hard:true,
+   req:()=>(saveData.stats.hardGames||0)>=10,
+   rewardGems:50,  bonusPower:0.1,  bonusFireRate:0.1,  bonusGoldMult:0.05},
+];
+
+// 解除済み実績の永続バフ合計を返す
+function getAchievementBonuses(){
+  let power=0, fireRate=0, goldMult=0;
+  ACHIEVEMENTS.forEach(a=>{
+    if(saveData.achievements.includes(a.id)){
+      power+=(a.bonusPower||0);
+      fireRate+=(a.bonusFireRate||0);
+      goldMult+=(a.bonusGoldMult||0);
+    }
+  });
+  return {power, fireRate, goldMult};
+}
+
+function checkAchievements(){
+  const s=saveData.stats;
+  let newUnlock=false;
+  const newNames=[];
+  ACHIEVEMENTS.forEach(a=>{
+    if(saveData.achievements.includes(a.id))return;
+    if(a.req(s)){
+      saveData.achievements.push(a.id);
+      saveData.gems=(saveData.gems||0)+(a.rewardGems||0);
+      newUnlock=true;
+      newNames.push(a.name);
+    }
+  });
+  if(newUnlock){setSave(saveData); showAchievementToast(newNames);}
+}
+
+function showAchievementToast(names){
+  let toast=document.getElementById('achieveToast');
+  if(!toast){
+    toast=document.createElement('div');
+    toast.id='achieveToast';
+    toast.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;gap:6px;pointer-events:none;';
+    document.body.appendChild(toast);
+  }
+  names.forEach(name=>{
+    const el=document.createElement('div');
+    el.style.cssText='background:linear-gradient(90deg,#1a2a4a,#c9a00033);border:2px solid #c9a000;border-radius:8px;padding:8px 16px;color:#ffd700;font-weight:900;font-size:13px;text-align:center;animation:fadeInOut 3s forwards;';
+    el.textContent=`🏆 実績解除「${name}」`;
+    toast.appendChild(el);
+    setTimeout(()=>el.remove(), 3200);
+  });
+}
+
+function openAchievements(){
+  checkAchievements();
+  const bonuses=getAchievementBonuses();
+  const el=document.getElementById('achievementsList');
+  const total=ACHIEVEMENTS.length;
+  const done=saveData.achievements.length;
+  let html=`<div style="background:#0d1e3a;border:2px solid #3d5a9a;border-radius:8px;padding:10px 14px;margin-bottom:12px;">
+    <div style="font-size:11px;color:#6a8fc0;margin-bottom:4px;">解除済み　<b style="color:#ffd700;">${done}/${total}</b></div>
+    <div style="font-size:12px;color:#4fc3f7;">永続バフ合計：
+      <span style="color:#ffd700;">威力+${bonuses.power.toFixed(1)}</span>　
+      <span style="color:#4fc3f7;">連射+${bonuses.fireRate.toFixed(2)}</span>　
+      <span style="color:#4ade80;">お金×${(1+bonuses.goldMult).toFixed(2)}</span>
+    </div>
+  </div>`;
+  ACHIEVEMENTS.forEach(a=>{
+    const unlocked=saveData.achievements.includes(a.id);
+    const col=unlocked?'#ffd700':'#334';
+    const border=unlocked?'#c9a000':'#2a3d70';
+    const bonusStrs=[];
+    if(a.bonusPower) bonusStrs.push(`<span style="color:#ffd700;">威力+${a.bonusPower}</span>`);
+    if(a.bonusFireRate) bonusStrs.push(`<span style="color:#4fc3f7;">連射+${a.bonusFireRate}</span>`);
+    if(a.bonusGoldMult) bonusStrs.push(`<span style="color:#4ade80;">お金+${Math.round(a.bonusGoldMult*100)}%</span>`);
+    html+=`<div style="display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:6px;background:${col+'18'};border:2px solid ${border};border-radius:8px;opacity:${unlocked?1:0.6};">
+      <span style="font-size:22px;">${a.icon}</span>
+      <div style="flex:1;">
+        <div style="font-weight:900;color:${unlocked?'#ffd700':'#aaa'};">${a.name}${a.hard?'<span style="font-size:9px;color:#f87171;margin-left:6px;vertical-align:middle;">🔥HARD限定</span>':''}</div>
+        <div style="font-size:11px;color:#8aabcc;">${a.desc}</div>
+        <div style="font-size:11px;margin-top:3px;">${bonusStrs.join('　')}</div>
+      </div>
+      <div style="font-size:11px;color:#4fc3f7;text-align:right;min-width:56px;">
+        ${unlocked?'<span style="color:#4ade80;">✅ 解除</span>':'未解除'}<br>
+        <span style="color:#ffd700;">+${a.rewardGems||0}💎</span>
+      </div>
+    </div>`;
+  });
+  el.innerHTML=html;
+  document.getElementById('achievementsModal').classList.remove('hidden');
+}
+function closeAchievements(){document.getElementById('achievementsModal').classList.add('hidden');}
+
+// ===== 図鑑 =====
+let codexTab='equip';
+function setCodexTab(t){
+  codexTab=t;
+  document.querySelectorAll('#codexTabs .inv-tab').forEach((b,i)=>{
+    b.classList.toggle('active', (i===0&&t==='equip')||(i===1&&t==='skill'));
+  });
+  renderCodex();
+}
+function renderCodex(){
+  const el=document.getElementById('codexContent');
+  let html='';
+  if(codexTab==='equip'){
+    const rarityOrder=['white','blue','purple','gold','platinum'];
+    ['head','body','feet'].forEach(slot=>{
+      const sName={head:'頭',body:'服',feet:'足'}[slot];
+      html+=`<div style="margin:10px 0 4px;font-weight:900;color:#4fc3f7;">${sName}装備</div>`;
+      EQUIPMENT_DATA[slot].forEach(e=>{
+        const owned=saveData.inventory.find(i=>i.id===e.id);
+        const col=rarityColor(e.rarity);
+        const limited=e.gachaOnly?'<span style="color:#c9a000;font-size:9px;">★限定</span> ':'';
+        if(owned){
+          html+=`<div style="display:flex;gap:8px;align-items:center;padding:6px 8px;margin-bottom:4px;background:${col}18;border:1px solid ${col}55;border-radius:6px;">
+            <span style="color:${col};font-size:10px;font-weight:900;">[${rarityName(e.rarity)}]</span>
+            <span style="font-weight:700;">${limited}${e.name}</span>
+            <span style="font-size:10px;color:#8aabcc;flex:1;">${e.effect}</span>
+          </div>`;
+        } else {
+          html+=`<div style="display:flex;gap:8px;align-items:center;padding:6px 8px;margin-bottom:4px;background:#11192a;border:1px solid #2a3d70;border-radius:6px;opacity:0.5;">
+            <span style="color:${col};font-size:10px;">[${rarityName(e.rarity)}]</span>
+            <span style="color:#555;">??????</span>
+          </div>`;
+        }
+      });
+    });
+  } else {
+    const allSkills=[...DROP_ACTIVE_SKILLS,...SHOP_ACTIVE_SKILLS,...GACHA_ACTIVE_SKILLS];
+    const groups=[
+      {label:'ドロップスキル',list:DROP_ACTIVE_SKILLS},
+      {label:'ショップスキル',list:SHOP_ACTIVE_SKILLS},
+      {label:'★ガチャ限定',list:GACHA_ACTIVE_SKILLS},
+    ];
+    groups.forEach(g=>{
+      html+=`<div style="margin:10px 0 4px;font-weight:900;color:#4fc3f7;">${g.label}</div>`;
+      g.list.forEach(s=>{
+        const owned=saveData.activeOwned.includes(s.id);
+        const limited=s.gachaOnly?'<span style="color:#c9a000;font-size:9px;">★</span> ':'';
+        if(owned){
+          html+=`<div style="display:flex;gap:8px;align-items:center;padding:6px 8px;margin-bottom:4px;background:#1a2a4a;border:1px solid #3d5a9a;border-radius:6px;">
+            <span style="font-size:18px;">${s.emoji}</span>
+            <span style="font-weight:700;">${limited}${s.name}</span>
+            <span style="font-size:10px;color:#8aabcc;flex:1;">${s.desc}</span>
+            <span style="font-size:10px;color:#4fc3f7;">CT:${s.ct}s</span>
+          </div>`;
+        } else {
+          html+=`<div style="display:flex;gap:8px;align-items:center;padding:6px 8px;margin-bottom:4px;background:#11192a;border:1px solid #2a3d70;border-radius:6px;opacity:0.5;">
+            <span style="font-size:18px;">❓</span>
+            <span style="color:#555;">??????</span>
+          </div>`;
+        }
+      });
+    });
+  }
+  el.innerHTML=html||'<p style="color:#6a8fc0;">データなし</p>';
+}
+function openCodex(){renderCodex();document.getElementById('codexModal').classList.remove('hidden');}
+function closeCodex(){document.getElementById('codexModal').classList.add('hidden');}
+
+// ===== デイリーミッション =====
+const DAILY_POOL=[
+  {id:'kill20',  text:'20体撃破する',   target:20,  type:'kills',  reward:15},
+  {id:'kill50',  text:'50体撃破する',   target:50,  type:'kills',  reward:30},
+  {id:'kill100', text:'100体撃破する',  target:100, type:'kills',  reward:60},
+  {id:'surv60',  text:'60秒生き残る',   target:60,  type:'time',   reward:20},
+  {id:'surv120', text:'120秒生き残る',  target:120, type:'time',   reward:40},
+  {id:'surv180', text:'180秒生き残る',  target:180, type:'time',   reward:70},
+  {id:'play2',   text:'2回プレイする',  target:2,   type:'games',  reward:15},
+  {id:'play3',   text:'3回プレイする',  target:3,   type:'games',  reward:25},
+  {id:'score3000',text:'スコア3000達成',target:3000,type:'score',  reward:35},
+];
+function getTodayStr(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;}
+function initDaily(){
+  const today=getTodayStr();
+  if(saveData.daily.date!==today){
+    // シード的にdateからランダム3つ選ぶ
+    const hash=[...today].reduce((a,c)=>a+c.charCodeAt(0),0);
+    const shuffled=[...DAILY_POOL].sort((a,b)=>((hash*31+a.id.length)%7)-((hash*17+b.id.length)%7));
+    saveData.daily={date:today,missions:shuffled.slice(0,3).map(m=>({...m,progress:0})),cleared:[]};
+    setSave(saveData);
+  }
+}
+function checkDailyProgress(kills, time){
+  initDaily();
+  const today=getTodayStr();
+  if(saveData.daily.date!==today)return;
+  const s=saveData.stats;
+  saveData.daily.missions.forEach(m=>{
+    if(saveData.daily.cleared.includes(m.id))return;
+    let prog=0;
+    if(m.type==='kills') prog=kills;
+    else if(m.type==='time') prog=time;
+    else if(m.type==='games') prog=1;
+    else if(m.type==='score') prog=game.score||0;
+    m.progress=Math.min(m.target,(m.progress||0)+prog);
+    if(m.progress>=m.target&&!saveData.daily.cleared.includes(m.id)){
+      saveData.daily.cleared.push(m.id);
+      saveData.gems=(saveData.gems||0)+m.reward;
+    }
+  });
+  setSave(saveData);
+}
+function openDaily(){
+  initDaily();
+  const el=document.getElementById('dailyContent');
+  const today=getTodayStr();
+  let html=`<p style="color:#6a8fc0;font-size:11px;margin-bottom:12px;">📅 ${today}　毎日リセット</p>`;
+  saveData.daily.missions.forEach(m=>{
+    const cleared=saveData.daily.cleared.includes(m.id);
+    const pct=Math.min(100,Math.round(((m.progress||0)/m.target)*100));
+    const col=cleared?'#4ade80':'#4fc3f7';
+    html+=`<div style="padding:12px;margin-bottom:8px;background:${cleared?'#0a2a1a':'#1a2a4a'};border:2px solid ${cleared?'#16a34a':'#3d5a9a'};border-radius:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-weight:900;color:${cleared?'#4ade80':'#fff'};">${cleared?'✅ ':''} ${m.text}</span>
+        <span style="color:#ffd700;font-size:12px;">+${m.reward}💎</span>
+      </div>
+      <div style="background:#0a1228;border-radius:4px;height:8px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:${col};transition:width 0.3s;"></div>
+      </div>
+      <div style="font-size:10px;color:#6a8fc0;margin-top:3px;">${m.progress||0} / ${m.target} (${pct}%)</div>
+    </div>`;
+  });
+  const allClear=saveData.daily.missions.length>0&&saveData.daily.missions.every(m=>saveData.daily.cleared.includes(m.id));
+  if(allClear) html+=`<div style="text-align:center;padding:12px;background:#0a2a1a;border:2px solid #16a34a;border-radius:10px;color:#4ade80;font-weight:900;">🎉 本日のミッション全クリア！</div>`;
+  el.innerHTML=html;
+  document.getElementById('dailyModal').classList.remove('hidden');
+}
+function closeDaily(){document.getElementById('dailyModal').classList.add('hidden');}
+
+// ===== 統計 =====
+function openStatsPage(){
+  const s=saveData.stats;
+  const fmt=sec=>{const m=Math.floor(sec/60);const s2=Math.floor(sec%60);return m>0?`${m}分${s2}秒`:`${s2}秒`;};
+  document.getElementById('statsContent').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      ${[
+        ['💀 累計撃破数',    `${(s.totalKills||0).toLocaleString()} 体`],
+        ['🎮 総プレイ回数',  `${s.totalGames||0} 回`],
+        ['⏱️ 総プレイ時間',  fmt(s.totalPlayTime||0)],
+        ['🏆 最高生存時間',  fmt(s.bestTime||0)],
+        ['🏅 最高スコア',    `${(saveData.bestScore||0).toLocaleString()}`],
+        ['💎 累計ジェム獲得',`${(s.totalGems||0).toLocaleString()} 個`],
+        ['👑 所持装備数',    `${saveData.inventory.length} 個`],
+        ['✨ 習得スキル数',  `${saveData.activeOwned.length} / ${DROP_ACTIVE_SKILLS.length+SHOP_ACTIVE_SKILLS.length+GACHA_ACTIVE_SKILLS.length}`],
+      ].map(([k,v])=>`
+        <div style="padding:12px;background:#1a2a4a;border:2px solid #3d5a9a;border-radius:8px;text-align:center;">
+          <div style="font-size:11px;color:#6a8fc0;margin-bottom:4px;">${k}</div>
+          <div style="font-weight:900;color:#4fc3f7;font-size:15px;">${v}</div>
+        </div>`).join('')}
+    </div>`;
+  document.getElementById('statsModal').classList.remove('hidden');
+}
+function closeStatsPage(){document.getElementById('statsModal').classList.add('hidden');}
+
+// ===== GACHA =====
+// 通常レアリティ確率（ガチャ限定を除く白金含む）
+// 合計100%: 白40 青25 紫20 金10 通常白金5 → ガチャ限定は別枠
+// 装備ガチャ：ガチャ限定白金3%、通常プール97%の中で上記比率
+// スキルガチャ：ガチャ限定2%、通常プール98%の中で上記比率
+const GACHA_ONLY_RATE_EQUIP=0.03;  // 3%
+const GACHA_ONLY_RATE_SKILL=0.02;  // 2%
+// 通常プール用レアリティ比率（ガチャ限定を除く）
+const GACHA_WEIGHTS={white:40,blue:25,purple:20,gold:10,platinum:5};
+const GACHA_WEIGHT_TOTAL=100;
+
+let gachaTab='equip';
+let gachaPityCount=0; // 天井カウンター（20回で白金確定）
+
+function openGacha(){
+  gachaTab='equip';
+  document.getElementById('gachaTabEquip').classList.add('active');
+  document.getElementById('gachaTabSkill').classList.remove('active');
+  document.getElementById('gachaResult').style.display='none';
+  updateGachaUI();
+  document.getElementById('gachaModal').classList.remove('hidden');
+}
+function closeGacha(){
+  document.getElementById('gachaModal').classList.add('hidden');
+  updateMenuUI();
+}
+function setGachaTab(tab){
+  gachaTab=tab;
+  document.getElementById('gachaTabEquip').classList.toggle('active',tab==='equip');
+  document.getElementById('gachaTabSkill').classList.toggle('active',tab==='skill');
+  document.getElementById('gachaResult').style.display='none';
+  updateGachaUI();
+}
+function updateGachaUI(){
+  const bal=saveData.gems||0;
+  document.getElementById('gachaGemBal').textContent=`所持ジェム：💎 ${bal}`;
+  document.getElementById('gachaPullBtn').disabled=bal<100;
+  const toPlat=20-gachaPityCount;
+  document.getElementById('gachaPityInfo').textContent=`天井まであと ${toPlat} 回（20回で白金確定）`;
+  const isEquip=gachaTab==='equip';
+  const gachaLimitedRate=isEquip?'3%':'2%';
+  document.getElementById('gachaRates').innerHTML=
+    `<b style="color:var(--accent2);">排出率</b><br>`+
+    `<span class="r-white">白</span> 40%　`+
+    `<span class="r-blue">青</span> 25%　`+
+    `<span class="r-purple">紫</span> 20%　`+
+    `<span class="r-gold">金</span> 10%　`+
+    `<span class="r-plat">白金</span> 5%（天井20回）<br>`+
+    `<span style="color:#c9a000;">★ガチャ限定白金</span> <b style="color:#c9a000;">${gachaLimitedRate}</b>（独立確率）<br>`+
+    `<small style="color:#6a8fc0;">💡 持っていないものの中からレアリティごとに排出</small><br>`+
+    (isEquip
+      ?'<small style="color:#c9a000;">★限定：魔王の冠・不死の鎧・神速の脚甲</small>'
+      :'<small style="color:#c9a000;">★限定：時の支配者</small>');
+}
+
+function rollNormalRarity(forcePlat){
+  if(forcePlat)return 'platinum';
+  let r=Math.random()*GACHA_WEIGHT_TOTAL;
+  for(const[k,v] of Object.entries(GACHA_WEIGHTS)){r-=v;if(r<=0)return k;}
+  return 'white';
+}
+
+function doPull(){
+  if((saveData.gems||0)<100)return;
+  saveData.gems-=100;
+  gachaPityCount++;
+  const forcePlat=gachaPityCount>=20;
+  if(forcePlat)gachaPityCount=0;
+
+  let result=null;
+  if(gachaTab==='equip'){
+    result=pullEquip(forcePlat);
+  } else {
+    result=pullSkill(forcePlat);
+  }
+  setSave(saveData);
+  showGachaResult(result);
+  updateGachaUI();
+}
+
+function pullEquip(forcePlat){
+  // 天井の場合は白金（ガチャ限定含む全白金から抽選）
+  if(forcePlat){
+    return pullEquipByRarity('platinum', true);
+  }
+  // ① ガチャ限定チェック（3%、独立抽選）
+  if(Math.random()<GACHA_ONLY_RATE_EQUIP){
+    return pullGachaOnlyEquip();
+  }
+  // ② 通常レアリティ抽選（ガチャ限定除く）
+  const rarity=rollNormalRarity(false);
+  return pullEquipByRarity(rarity, false);
+}
+
+function pullGachaOnlyEquip(){
+  const allSlots=['head','body','feet'];
+  const allPool=[];
+  allSlots.forEach(slot=>{
+    EQUIPMENT_DATA[slot].filter(e=>e.gachaOnly&&e.rarity==='platinum').forEach(e=>allPool.push({...e,slot}));
+  });
+  if(!allPool.length) return pullEquipByRarity('platinum',false);
+  // Lv10未満優先
+  const pool=allPool.filter(e=>(saveData.equipLevels[e.id]||0)<EQUIP_MAX_LV);
+  const item=(pool.length?pool:allPool)[Math.floor(Math.random()*(pool.length||allPool.length))];
+  const isNew=!saveData.inventory.find(i=>i.id===item.id);
+  if(isNew) saveData.inventory.push({id:item.id,slot:item.slot,rarity:item.rarity,name:item.name,effect:item.effect});
+  else acquireEquip(item.id);
+  return {type:'equip',item,rarity:'platinum',isNew,gachaLimited:true};
+}
+
+function pullEquipByRarity(rarity, includeLimited){
+  const allEquip=[];
+  ['head','body','feet'].forEach(slot=>{
+    EQUIPMENT_DATA[slot]
+      .filter(e=>e.rarity===rarity && (includeLimited || !e.gachaOnly))
+      .forEach(e=>allEquip.push({...e,slot}));
+  });
+  if(!allEquip.length) return pullEquipByRarity(rarity, true);
+  // Lv10未満優先
+  const pool=allEquip.filter(e=>(saveData.equipLevels[e.id]||0)<EQUIP_MAX_LV);
+  const item=(pool.length?pool:allEquip)[Math.floor(Math.random()*(pool.length||allEquip.length))];
+  const isNew=!saveData.inventory.find(i=>i.id===item.id&&i.slot===item.slot);
+  if(isNew) saveData.inventory.push({id:item.id,slot:item.slot,rarity:item.rarity,name:item.name,effect:item.effect});
+  else acquireEquip(item.id);
+  return {type:'equip',item,rarity,isNew,gachaLimited:false};
+}
+
+function pullSkill(forcePlat){
+  if(forcePlat) return pullGachaOnlySkill();
+  if(Math.random()<GACHA_ONLY_RATE_SKILL) return pullGachaOnlySkill();
+  // shopOnlyはガチャ対象外
+  const allPool=ALL_ACTIVE.filter(s=>!s.gachaOnly&&!s.shopOnly);
+  // Lv10未満優先
+  const pool=allPool.filter(s=>(saveData.skillLevels[s.id]||0)<SKILL_MAX_LV);
+  const sk=(pool.length?pool:allPool)[Math.floor(Math.random()*(pool.length||allPool.length))];
+  const isNew=!saveData.activeOwned.includes(sk.id);
+  if(isNew) saveData.activeOwned.push(sk.id);
+  else acquireSkill(sk.id);
+  return {type:'skill',item:sk,rarity:'normal',isNew,gachaLimited:false};
+}
+
+function pullGachaOnlySkill(){
+  const allPool=[...GACHA_ACTIVE_SKILLS];
+  const pool=allPool.filter(s=>(saveData.skillLevels[s.id]||0)<SKILL_MAX_LV);
+  const sk=(pool.length?pool:allPool)[Math.floor(Math.random()*(pool.length||allPool.length))];
+  const isNew=!saveData.activeOwned.includes(sk.id);
+  if(isNew) saveData.activeOwned.push(sk.id);
+  else acquireSkill(sk.id);
+  return {type:'skill',item:sk,rarity:'platinum',isNew,gachaLimited:true};
+}
+
+function showGachaResult(result){
+  if(!result)return;
+  const {type,item,rarity,isNew,gachaLimited}=result;
+  const col=rarity==='normal'?'#8aabcc':rarityColor(rarity);
+  const rarityLabel=rarity==='normal'?'スキル':rarityName(rarity);
+  const itemId=item?.id||'';
+  const curLv=type==='equip'?(saveData.equipLevels[itemId]||0):(saveData.skillLevels[itemId]||0);
+  const maxLv=type==='equip'?EQUIP_MAX_LV:SKILL_MAX_LV;
+  const badgeHtml=isNew
+    ?'<div class="gacha-result-new">✨ NEW！</div>'
+    :(curLv>=maxLv
+      ?`<div class="gacha-result-dup">所持済み (MAX Lv${maxLv})</div>`
+      :`<div class="gacha-result-dup">⬆ Lv UP！→ Lv${curLv}</div>`);
+  const limitedTag=gachaLimited?'　<span style="color:#c9a000;font-size:10px;font-weight:900;">★ガチャ限定</span>':'';
+  let inner='';
+  if(type==='equip'){
+    const slotName={head:'頭',body:'服',feet:'足'}[item.slot]||'';
+    inner=`
+      <div class="gacha-result-rarity" style="color:${col}">[${rarityLabel}] ${slotName}装備${limitedTag}</div>
+      ${badgeHtml}
+      <div class="gacha-result-name">${item.name}</div>
+      <div class="gacha-result-effect">${item.effect}</div>`;
+  } else {
+    inner=`
+      <div class="gacha-result-rarity" style="color:${col}">[スキル]${limitedTag}</div>
+      ${badgeHtml}
+      <div class="gacha-result-name">${item.emoji} ${item.name}</div>
+      <div class="gacha-result-effect">${item.desc}<br><span style="color:var(--accent2);">CT: ${item.ct}秒</span></div>`;
+  }
+  const el=document.getElementById('gachaResult');
+  el.innerHTML=`<div class="gacha-result" style="border-color:${col}">${inner}</div>`;
+  el.style.display='block';
+}
+
+// ===== ACTIVE SKILL PICKER =====
+let pickerSlot=0;
+function openActivePicker(slot){
+  pickerSlot=slot;
+  renderPicker();
+  document.getElementById('activePickerModal').classList.remove('hidden');
+}
+function closeActivePicker(){
+  document.getElementById('activePickerModal').classList.add('hidden');
+  updateActiveSlotDisplays();
+}
+function renderPicker(){
+  const ownedIds=devModeActive?ALL_ACTIVE.map(s=>s.id):saveData.activeOwned;
+  const owned=ALL_ACTIVE.filter(s=>ownedIds.includes(s.id));
+  const cur=saveData.activeEquipped[pickerSlot];
+  let html=`<div class="picker-item" onclick="setActiveSkill(null)" style="border-color:rgba(240,80,80,0.5);"><div class="pi-emoji">❌</div><div class="pi-name">外す</div></div>`;
+  if(owned.length===0){
+    html+=`<div style="grid-column:1/-1;color:#8aabcc;font-size:12px;text-align:center;padding:16px;">所持スキルなし<br><small>敵を倒してドロップを狙おう！</small></div>`;
+  } else {
+    html+=owned.map(sk=>{
+      const sel=cur===sk.id?'sel':'';
+      const lv=saveData.skillLevels[sk.id]||0;
+      const effectiveCT=getSkillCT(sk).toFixed(2);
+      const isMax=lv>=SKILL_MAX_LV;
+      const gachaTag=sk.gachaOnly?'<div style="font-size:8px;color:#c9a000;margin-top:2px;">★ガチャ限定</div>':'';
+      const hardTag=sk.hardOnly?'<div style="font-size:8px;color:#f87171;margin-top:2px;">🔥ハード限定</div>':'';
+      const shopTag=sk.shopOnly?'<div style="font-size:8px;color:#60a5fa;margin-top:2px;">💎ショップ</div>':'';
+      const lvStr=isMax
+        ? `<div style="font-size:9px;color:#fbbf24;margin-top:3px;font-weight:900;">MAX Lv${SKILL_MAX_LV}</div>`
+        : lv>0
+          ? `<div style="font-size:9px;color:#a3e635;margin-top:3px;">Lv${lv}</div>`
+          : '';
+      return `<div class="picker-item ${sel}" onclick="setActiveSkill('${sk.id}')">
+        <div class="pi-emoji">${sk.emoji}</div>
+        <div class="pi-name">${sk.name}</div>
+        <div class="pi-ct">CT: ${effectiveCT}秒${lv>0?` <span style="color:#fbbf24">(Lv${lv})</span>`:''}</div>
+        ${lvStr}${gachaTag}${hardTag}${shopTag}
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('pickerGrid').innerHTML=html;
+}
+function setActiveSkill(id){
+  if(id){
+    // remove from other slots
+    saveData.activeEquipped=saveData.activeEquipped.map((s,i)=>i===pickerSlot?s:(s===id?null:s));
+  }
+  saveData.activeEquipped[pickerSlot]=id;
+  setSave(saveData);
+  closeActivePicker();
+}
+
+function updateSlotDisplays(){
+  const allEquip=[...EQUIPMENT_DATA.head,...EQUIPMENT_DATA.body,...EQUIPMENT_DATA.feet];
+  ['head','body','feet'].forEach(slot=>{
+    const eqId=saveData.equipped[slot];
+    const nameEl=document.getElementById('slot'+slot.charAt(0).toUpperCase()+slot.slice(1)+'Name');
+    if(eqId){
+      // idだけで検索（slotフィールド不一致でリセットされるバグを修正）
+      const master=allEquip.find(e=>e.id===eqId);
+      if(master){
+        nameEl.textContent=master.name;
+        nameEl.style.color=rarityColor(master.rarity);
+      }else{
+        nameEl.textContent='未装備';
+        nameEl.style.color='';
+        saveData.equipped[slot]=null;
+        setSave(saveData);
+      }
+    }else{
+      nameEl.textContent='未装備';
+      nameEl.style.color='';
+    }
+  });
+}
+
+let currentInvTab='head';
+let selectedInvItemId=null;
+
+function openInventory(slot){
+  currentInvTab=slot||'head';
+  selectedInvItemId=null;
+  document.querySelectorAll('.inv-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['head','body','feet'][i]===currentInvTab);
+  });
+  renderInventory();
+  updateInvEquipBtn();
+  document.getElementById('inventoryModal').classList.remove('hidden');
+}
+function closeInventory(){
+  document.getElementById('inventoryModal').classList.add('hidden');
+  selectedInvItemId=null;
+  updateSlotDisplays();
+}
+function setInvTab(slot){
+  currentInvTab=slot;
+  selectedInvItemId=null;
+  document.querySelectorAll('.inv-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['head','body','feet'][i]===slot);
+  });
+  renderInventory();
+  updateInvEquipBtn();
+}
+function updateInvEquipBtn(){
+  const btn=document.getElementById('invEquipBtn');
+  const info=document.getElementById('invSelectedInfo');
+  if(!btn||!info)return;
+  if(!selectedInvItemId){
+    btn.disabled=true;
+    btn.style.opacity='0.4';
+    const equipped=saveData.equipped[currentInvTab];
+    if(equipped){
+      // 装備中のものを表示
+      const all=[...EQUIPMENT_DATA.head,...EQUIPMENT_DATA.body,...EQUIPMENT_DATA.feet];
+      const eq=all.find(e=>e.id===equipped);
+      info.innerHTML=eq?`<span style="color:#06d6a0;">装備中：</span><b>${eq.name}</b>　<span style="font-size:10px;color:#8aabcc;">外すには装備中アイテムを選択</span>`:'装備を選択してください';
+    } else {
+      info.textContent='装備を選択してください';
+    }
+    return;
+  }
+  btn.disabled=false;
+  btn.style.opacity='1';
+  const all=[...EQUIPMENT_DATA.head,...EQUIPMENT_DATA.body,...EQUIPMENT_DATA.feet];
+  const item=all.find(e=>e.id===selectedInvItemId);
+  if(!item){info.textContent='';return;}
+  const isEquipped=saveData.equipped[currentInvTab]===selectedInvItemId;
+  if(isEquipped){
+    info.innerHTML=`<span style="color:#fbbf24;">✓ 装備中</span>　<b>${item.name}</b>　→ ボタンで<span style="color:#f87171;">外す</span>`;
+    btn.textContent='外す';
+  } else {
+    info.innerHTML=`<span style="color:#4fc3f7;">選択中：</span><b>${item.name}</b>`;
+    btn.textContent='装備する';
+  }
+}
+function selectInvItem(id){
+  selectedInvItemId=id;
+  // ハイライト更新
+  document.querySelectorAll('#invItems .inv-item').forEach(el=>{
+    el.classList.toggle('selected', el.dataset.itemId===id);
+  });
+  updateInvEquipBtn();
+}
+function confirmEquip(){
+  if(!selectedInvItemId)return;
+  equipItem(currentInvTab, selectedInvItemId);
+  selectedInvItemId=null;
+  updateInvEquipBtn();
+}
+function renderInventory(){
+  let items;
+  if(devModeActive){
+    items=EQUIPMENT_DATA[currentInvTab].map(e=>({
+      id:e.id,slot:currentInvTab,rarity:e.rarity,name:e.name,effect:e.effect
+    }));
+  } else {
+    items=saveData.inventory.filter(i=>i.slot===currentInvTab);
+  }
+  const container=document.getElementById('invItems');
+  if(!items.length){
+    container.innerHTML='<div style="color:#445;font-size:11px;grid-column:1/-1;">装備なし</div>';
+    return;
+  }
+  container.innerHTML='';
+  items.forEach(item=>{
+    const isEquipped=saveData.equipped[currentInvTab]===item.id;
+    const isSelected=selectedInvItemId===item.id;
+    const lv=saveData.equipLevels[item.id]||0;
+    const isMax=lv>=EQUIP_MAX_LV;
+    const lvTag=isMax
+      ? `<div style="font-size:9px;color:#fbbf24;font-weight:900;margin-bottom:2px;">MAX Lv${EQUIP_MAX_LV} (+${(lv*0.25).toFixed(2)}威力)</div>`
+      : lv>0
+        ? `<div style="font-size:9px;color:#a3e635;margin-bottom:2px;">Lv${lv} <span style="color:#fbbf24;">(+${(lv*0.25).toFixed(2)}威力)</span></div>`
+        : '';
+    const el=document.createElement('div');
+    el.className='inv-item'+(isEquipped?' equipped':'')+(isSelected?' selected':'');
+    el.dataset.itemId=item.id;
+    el.innerHTML=`
+      ${isEquipped?'<span class="equipped-badge">ON</span>':''}
+      ${isSelected&&!isEquipped?'<span class="equipped-badge" style="background:#4fc3f7;color:#001;">▶</span>':''}
+      <div class="item-rarity" style="color:${rarityColor(item.rarity)}">${rarityName(item.rarity)}</div>
+      <div class="item-name">${item.name}</div>
+      ${lvTag}
+      <div class="item-effect">${item.effect}</div>`;
+    const handler=()=>selectInvItem(item.id);
+    el.addEventListener('click', handler);
+    el.addEventListener('touchend', e=>{e.preventDefault();handler();},{passive:false});
+    container.appendChild(el);
+  });
+}
+function equipItem(slot,id){
+  if(saveData.equipped[slot]===id) saveData.equipped[slot]=null;
+  else saveData.equipped[slot]=id;
+  setSave(saveData);
+  renderInventory();
+  updateSlotDisplays();
+}
+
+// =====================================================
+// GAME ENGINE
+// =====================================================
+const canvas=document.getElementById('gameCanvas');
+const ctx=canvas.getContext('2d');
+
+const game={
+  running:false,
+  time:0,
+  kills:0,
+  score:0,
+
+  player:{
+    x:0,y:0,w:36,h:28,
+    speed:220,
+    power:1,
+    fireRate:2,
+    bulletSize:8,
+    bulletCount:1,
+    shopDiscount:0,
+    skillCDMult:1,
+    revive:false,
+    reviveUsed:false,
+    _dragonBurst:0,_kingBurst:false,_lavBurst:false,
+    _berserk:false,_turbo:false,
+    gold:0,
+    gems:0,
+  },
+
+  bullets:[],
+  enemies:[],
+  particles:[],
+  waterBalls:[],
+  ricochets:[],
+  bladeWaves:[],
+  missiles:[],
+  mines:[],
+  meteors:[],
+  beamActive:false,beamTimer:0,beamDuration:0,
+  laserActive:false,
+
+  // Active skill cooldowns [remaining, remaining, remaining]
+  activeCDs:[0,0,0],
+
+  // Active skill effect timers
+  slowTimer:0,
+  shieldTimer:0,
+  scatterTimer:0,
+  empTimer:0,
+  laserCannonTimer:0,laserCannonTick:0,
+  bhTimer:0,
+  sanctuaryTimer:0,sanctuaryTick:0,
+  overchargeTimer:0,
+  armorBreakTimer:0,
+  scatter360Timer:0,scatter360Fire:0,
+  slashX:0,slashTimer:0,
+
+  skills:{},
+  superSkills:new Set(),
+
+  shopTimer:30,
+  shopInterval:30,
+  fireTimer:0,
+
+  enemySpawnTimer:0,
+  enemySpawnInterval:2.15,
+  gameTime:0,
+
+  enemyHPBase:{min:2,max:4},
+  enemyHPMult:1,
+  enemyHPTimer:0,
+
+  enemySpeed:1,
+  enemySpeedTimer:0,
+
+  spawnMin:2.5,spawnMax:1.8,
+  spawnTimer2:0,
+
+  superArmorRate:0.04,       // 初期4%
+  superArmorRateTimer:0,     // 30秒ごとに+1%
+
+  freezeTimer:0,
+  roseTimer:0,roseBurst:false,roseBurstTimer:0,
+  beamCDTimer:0,bladeCDTimer:0,chompCDTimer:0,ricochetCDTimer:0,missileCDTimer:0,eternityTimer:0,
+
+  init(){
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+
+    // プレイヤーを完全リセット（has系フラグ含む）
+    // 実績バフ適用
+    const achBonus=getAchievementBonuses();
+    this.player={
+      x:canvas.width/2,
+      y:canvas.height-140,
+      w:36,h:28,
+      speed:220,
+      power:1+achBonus.power,
+      fireRate:2+achBonus.fireRate,
+      bulletSize:8,
+      bulletCount:1,
+      shopDiscount:0,
+      skillCDMult:1,
+      revive:false,
+      reviveUsed:false,
+      gold:devModeActive?1000000:0,
+      gems:0,
+      goldMult:1+achBonus.goldMult,
+      _berserk:false,_turbo:false,
+      _dragonBurst:0,_kingBurst:false,_lavBurst:false,
+    };
+
+    // 開発者モード：全装備・スキルを一時解放（セーブしない）
+    if(devModeActive){
+      const tempInv=[...saveData.inventory];
+      const tempOwned=[...saveData.activeOwned];
+      ['head','body','feet'].forEach(slot=>{
+        EQUIPMENT_DATA[slot].forEach(eq=>{
+          if(!tempInv.find(i=>i.id===eq.id)) tempInv.push({id:eq.id,slot,rarity:eq.rarity,name:eq.name,effect:eq.effect});
+        });
+      });
+      [...DROP_ACTIVE_SKILLS,...SHOP_ACTIVE_SKILLS,...GACHA_ACTIVE_SKILLS].forEach(sk=>{
+        if(!tempOwned.includes(sk.id)) tempOwned.push(sk.id);
+      });
+      this._devInventory=tempInv;
+      this._devActiveOwned=tempOwned;
+    } else {
+      this._devInventory=null;
+      this._devActiveOwned=null;
+    }
+
+    this.bullets=[];this.enemies=[];this.particles=[];
+    this.waterBalls=[];this.ricochets=[];this.bladeWaves=[];this.missiles=[];
+    this.mines=[];this.meteors=[];
+    this.beamActive=false;this.beamTimer=0;
+    this.laserActive=true;
+    this.skills={};this.superSkills=new Set();
+    this.shopTimer=this.shopInterval=30;
+    this.fireTimer=0;
+    this.enemySpawnTimer=0;
+    this.enemySpawnInterval=2.15;
+    this.gameTime=0;
+    this.time=0;
+    this.kills=0;
+    this.score=0;
+    this.enemyHPMult=1;this.enemyHPTimer=0;
+    this.enemySpeed=1;this.enemySpeedTimer=0;
+    this.spawnMin=2.5;this.spawnMax=1.8;this.spawnTimer2=0;
+    this.superArmorRate=0.04;this.superArmorRateTimer=0;
+    this.isHardMode=hardModeEnabled; // ハードモードフラグ保存
+    this.freezeTimer=0;
+    this.roseTimer=0;this.roseBurst=false;this.roseBurstTimer=0;
+    this.beamCDTimer=7;this.bladeCDTimer=6;this.chompCDTimer=5;
+    this.ricochetCDTimer=5;this.missileCDTimer=4;this.eternityTimer=0;
+    // Active skill state reset
+    this.activeCDs=[0,0,0];
+    this.slowTimer=0;this.shieldTimer=0;this.scatterTimer=0;this.empTimer=0;
+    this.laserCannonTimer=0;this.laserCannonTick=0;
+    this.bhTimer=0;
+    this.sanctuaryTimer=0;this.sanctuaryTick=0;
+    this.overchargeTimer=0;this.armorBreakTimer=0;
+    this.scatter360Timer=0;this.scatter360Fire=0;
+    this.slashX=0;this.slashTimer=0;
+    this.timeMasterTimer=0;
+    this.reifudaTimer=0;
+    this.shuraRageTimer=0;
+
+    // Apply equipment（開発者モード時は全装備から選択可能）
+    const p=this.player;
+    const activeInv=this._devInventory||saveData.inventory;
+    ['head','body','feet'].forEach(slot=>{
+      const eqId=saveData.equipped[slot];
+      if(!eqId)return;
+      const items=EQUIPMENT_DATA[slot];
+      const eq=items.find(e=>e.id===eqId);
+      // 通常モードでは所持確認
+      if(eq && (devModeActive||activeInv.find(i=>i.id===eqId))){
+        eq.apply(p);
+        p.power+=getEquipLvBonus(eqId);
+      }
+    });
+
+    // Suit bonus
+    if(saveData.equipped.body){
+      const bodyEq=EQUIPMENT_DATA.body.find(e=>e.id===saveData.equipped.body);
+      if(bodyEq&&bodyEq.id==='suit') p.gold+=300;
+    }
+
+    this.running=true;
+  },
+
+  getGOLine(){return canvas.height-110;},
+
+  spawnEnemy(){
+    const margin=30;
+    const x=margin+Math.random()*(canvas.width-margin*2);
+    const baseHP=this.enemyHPBase.min+(Math.random()*(this.enemyHPBase.max-this.enemyHPBase.min));
+    const hp=baseHP*this.enemyHPMult;
+
+    // 敵タイプ決定
+    // ハードモード：装甲確率1.5倍、俊敏敵5%追加
+    let type='normal';
+    if(this.time>=60){
+      const r=Math.random();
+      const armorMult=this.isHardMode?1.5:1;
+      const driftChance=0.05;
+      const armorChance=0.05*armorMult;       // ハード:7.5%
+      const superChance=this.superArmorRate*armorMult; // ハード:1.5倍
+      const agilChance=this.isHardMode?0.05:0; // ハードのみ俊敏5%
+
+      if(this.time>=180&&r<superChance){
+        type='super_armored';
+      } else if(this.isHardMode&&r<superChance+agilChance){
+        type='agile'; // 俊敏敵（ハードモード専用）
+      } else if(r<superChance+agilChance+driftChance){
+        type='drift';
+      } else if(r<superChance+agilChance+driftChance+armorChance){
+        type='armored';
+      }
+    }
+
+    const finalHP=type==='armored'?hp*1.5:type==='super_armored'?hp*2.0:hp;
+    // 俊敏敵は速度1.5倍
+    const finalSpeed=type==='agile'?this.enemySpeed*1.5:this.enemySpeed;
+
+    const enemy={
+      x,y:-20,w:36,h:36,
+      hp:finalHP,maxHP:finalHP,
+      speed:finalSpeed,
+      frozen:0,
+      poisoned:0,poisonTimer:0,
+      superPoisoned:0,superPoisonTimer:0,
+      type,
+      driftDir:type==='drift'?(Math.random()<0.5?1:-1):0,
+      driftTimer:0,
+      driftSpd:55+Math.random()*35,
+      curseTimer:(this.player.hasCurse||this.player.hasSuperCurse)?0.5:null,
+      cursed:false,
+    };
+    this.enemies.push(enemy);
+  },
+
+  freezeEnemies(duration){
+    this.enemies.forEach(e=>e.frozen=Math.max(e.frozen,duration));
+  },
+
+  // 割合ダメージ適用（super_armoredは50%減、armoredは軽減なし）
+  // HP閾値による割合ダメージ軽減（ダメージ量そのものを減算）
+  // HP>100: -5%, HP>1000: さらに-5%(合計-10%), HP>10000: さらに-10%(合計-20%)
+  pctDmgReduction(maxHP){
+    let red=0;
+    if(maxHP>100)  red+=0.05;
+    if(maxHP>1000) red+=0.05;
+    if(maxHP>10000)red+=0.10;
+    return red;
+  },
+
+  applyPctDmg(e, pct, flat=0){
+    let realPct=pct;
+    if(this.armorBreakTimer<=0){
+      if(e.type==='super_armored') realPct*=0.5;
+    }
+    const rawDmg=e.maxHP*realPct;
+    const red=this.pctDmgReduction(e.maxHP);
+    e.hp-=(rawDmg - rawDmg*red)+flat;
+    if(e.hp<=0)this.killEnemy(e);
+  },
+
+  shootWaterBall(){
+    if(!this.enemies.length)return;
+    let target=this.enemies[0];
+    this.waterBalls.push({x:this.player.x,y:this.player.y,tx:target.x,ty:target.y,speed:200,r:10,alpha:1});
+  },
+
+  goldExplosion(pct){
+    this.enemies.forEach(e=>{
+      let realPct=pct;
+      if(this.armorBreakTimer<=0){
+        if(e.type==='super_armored') realPct*=0.5;
+      }
+      const rawDmg=e.hp*realPct;
+      const red=this.pctDmgReduction(e.maxHP);
+      e.hp-=(rawDmg - rawDmg*red);
+      if(e.hp<=0)this.killEnemy(e);
+    });
+    for(let i=0;i<20;i++){
+      const angle=Math.random()*Math.PI*2;
+      const spd=100+Math.random()*200;
+      this.particles.push({x:canvas.width/2,y:canvas.height/2,vx:Math.cos(angle)*spd,vy:Math.sin(angle)*spd,r:4+Math.random()*4,color:'#ffd700',alpha:1,life:1});
+    }
+  },
+
+  killEnemy(e){
+    const baseMoney=Math.ceil(e.maxHP*8);
+    const amaterasuMult=this.player._amaterasuBurst?2:1;
+    const money=Math.ceil(baseMoney*(this.player.goldMult||1)*amaterasuMult);
+    this.player.gold+=money;
+    const hardKillGem=(this.hardMode&&this.player.hardKillBonus&&(e.type==='agile'||e.type==='armored'||e.type==='super_armored'))?2:0;
+    this.player.gems=(this.player.gems||0)+1+(this.player.bonusGem||0)+hardKillGem;
+    this.kills++;
+    const col=e.type==='drift'?'#22d3ee':e.type==='super_armored'?'#ff2020':e.type==='armored'?'#94a3b8':e.type==='agile'?'#3b82f6':'#ff4444';
+    for(let i=0;i<8;i++){
+      const angle=Math.random()*Math.PI*2;
+      this.particles.push({x:e.x,y:e.y,vx:Math.cos(angle)*80,vy:Math.sin(angle)*80,r:3,color:col,alpha:1,life:0.6});
+    }
+    // Equipment drop (1.5%)
+    if(Math.random()<0.015){
+      const drop=rollEquipDrop();
+      if(drop){
+        const alreadyOwned=!!saveData.inventory.find(i=>i.id===drop.id);
+        if(!alreadyOwned){
+          saveData.inventory.push(drop);
+          setSave(saveData);
+          showDropNotif(drop);
+        } else {
+          const result=acquireEquip(drop.id);
+          setSave(saveData);
+          if(result==='max'){
+            showDropNotif({...drop,name:`${drop.name} (MAX Lv${EQUIP_MAX_LV})`});
+          } else {
+            showLvUpNotif(drop.name,'equip',saveData.equipLevels[drop.id]);
+          }
+        }
+      }
+    }
+    // Active skill drop (1%) - drop skills only
+    if(Math.random()<0.01){
+      const dropPool=DROP_ACTIVE_SKILLS.filter(s=>!s.hardOnly||(s.hardOnly&&game.hardMode));
+      const sk=dropPool[Math.floor(Math.random()*dropPool.length)];
+      if(!saveData.activeOwned.includes(sk.id)){
+        saveData.activeOwned.push(sk.id);
+        setSave(saveData);
+        showActiveDropNotif(sk);
+      } else {
+        const result=acquireSkill(sk.id);
+        setSave(saveData);
+        if(result==='max'){
+          showActiveDropNotif({...sk,name:`${sk.name} (MAX Lv${SKILL_MAX_LV})`});
+        } else {
+          showLvUpNotif(sk.name,'skill',saveData.skillLevels[sk.id]);
+        }
+      }
+    }
+    const idx=this.enemies.indexOf(e);
+    if(idx>=0)this.enemies.splice(idx,1);
+  },
+
+  getEffectiveFireRate(){
+    let fr=this.player.fireRate;
+    if(this.player._lavBurst)fr*=3;
+    if(this.player._kingBurst)fr*=2;
+    if(this.player._berserk)fr*=2;
+    if(this.player._turbo)fr*=4;
+    if(this.timeMasterTimer>0)fr*=2;
+    return Math.max(0.1,fr);
+  },
+
+  getEffectivePower(){
+    let pw=this.player.power;
+    if(this.player._dragonBurst)pw*=1.5;
+    if(this.player._kingBurst)pw*=2;
+    if(this.player._berserk)pw*=3;
+    if(this.roseBurst){
+      const skill=this.skills['super_rose']?'super_rose':this.skills['rose']?'rose':null;
+      if(skill==='super_rose')pw*=3.5;
+      else if(skill==='rose')pw*=2;
+    }
+    return pw;
+  },
+
+  getEffectiveBulletSize(){
+    let s=this.player.bulletSize||8;
+    if(this.overchargeTimer>0)s*=3;
+    return s;
+  },
+
+  getEffectivePiercing(){
+    return !!(this.player.hasPiercing||this.overchargeTimer>0||this.player._dragonHelmBurst);
+  },
+
+  fireBullet(overrideAngle){
+    const p=this.player;
+    const pw=this.getEffectivePower()*(p._dragonHelmBurst?2:1);
+    const base=p.bulletCount||1;
+    const count=base+(p._shogunBurst?1:0);
+    const offsets=count===1?[0]:count===2?[-12,12]:count===3?[-20,0,20]:[-28,-10,10,28];
+    const bSize=this.getEffectiveBulletSize();
+    const bPiercing=this.getEffectivePiercing();
+
+    offsets.forEach(ox=>{
+      let dmg=pw;
+      let color='#f472b6';
+      let special={};
+
+      if(p.hasBlackHole&&Math.random()<0.04){
+        color='#111';special.blackHole=true;special.outline='white';
+      } else if(p.hasSuperCritical&&Math.random()<0.30){
+        dmg*=4;color='#cc0000';special.crit=true;
+      } else if(p.hasCritical&&Math.random()<0.25){
+        dmg*=3;color='#ff3333';special.crit=true;
+      }
+      if(!special.blackHole){
+        if(p.hasSuperPoison&&Math.random()<0.30) special.superPoison=true;
+        else if(p.hasPoison&&Math.random()<0.30) special.poison=true;
+        if(p.hasIce&&Math.random()<0.10) special.ice=true;
+      }
+      // 天照：爆発付与
+      if(p._amaterasuBurst&&!p.hasExplosive&&!p.hasSuperExplosive) special._amaterasuExp=true;
+
+      // Scatter: fan of 3 bullets forward
+      const bSpd=600*(this.player.bulletSpeedMult||1);
+      let vx=0,vy=-bSpd;
+      if(overrideAngle!==undefined){
+        vx=Math.cos(overrideAngle)*bSpd;vy=Math.sin(overrideAngle)*bSpd;
+      } else if(this.scatterTimer>0){
+        const spread=(offsets.indexOf(ox)-Math.floor(offsets.length/2))*0.3;
+        vx=Math.sin(spread)*600;vy=-Math.cos(spread)*600;
+      }
+
+      this.bullets.push({
+        x:p.x+ox,y:p.y-p.h/2,
+        vy,vx,
+        w:special.ice?10:bSize,
+        dmg,color,special,
+        piercing:bPiercing,
+        hit:[],r:bSize,
+      });
+    });
+  },
+
+  update(dt){
+    if(!this.running)return;
+    this.time+=dt;
+    this.gameTime+=dt;
+
+    // Equipment ticks
+    ['head','body','feet'].forEach(slot=>{
+      const eqId=saveData.equipped[slot];
+      if(!eqId)return;
+      const eq=(EQUIPMENT_DATA[slot]||[]).find(e=>e.id===eqId);
+      if(eq&&eq.tick)eq.tick(this.player,dt);
+    });
+
+    // Enemy growth（ハードモード：成長速度2倍）
+    const growthMult=this.isHardMode?2:1;
+    this.enemyHPTimer+=dt*growthMult;
+    if(this.enemyHPTimer>=15){this.enemyHPMult*=1.1;this.enemyHPTimer=0;}
+    this.enemySpeedTimer+=dt*growthMult;
+    if(this.enemySpeedTimer>=10){this.enemySpeed=Math.min(3,this.enemySpeed+0.01875);this.enemySpeedTimer=0;}
+    this.spawnTimer2+=dt*growthMult;
+    if(this.spawnTimer2>=20){
+      this.spawnMin=Math.max(1.5,this.spawnMin-0.05);
+      this.spawnMax=Math.max(0.8,this.spawnMax-0.05);
+      this.spawnTimer2=0;
+      this.enemySpawnInterval=this.spawnMax+Math.random()*(this.spawnMin-this.spawnMax);
+    }
+
+    // 超装甲敵の出現率：180秒後から30秒ごとに+1%、最大10%
+    if(this.time>=180){
+      this.superArmorRateTimer+=dt*growthMult;
+      if(this.superArmorRateTimer>=30){
+        this.superArmorRate=Math.min(0.10,this.superArmorRate+0.01);
+        this.superArmorRateTimer=0;
+      }
+    }
+
+    // Spawn enemies
+    this.enemySpawnTimer+=dt;
+    if(this.enemySpawnTimer>=this.enemySpawnInterval){
+      this.spawnEnemy();
+      this.enemySpawnTimer=0;
+      this.enemySpawnInterval=this.spawnMax+Math.random()*(this.spawnMin-this.spawnMax);
+    }
+
+    // Fire bullets
+    const fireInterval=1/this.getEffectiveFireRate();
+    this.fireTimer+=dt;
+    if(this.fireTimer>=fireInterval){this.fireBullet();this.fireTimer=0;}
+
+    // scatter360 independent fire
+    if(this.scatter360Timer>0){
+      this.scatter360Timer=Math.max(0,this.scatter360Timer-dt);
+      this.scatter360Fire=(this.scatter360Fire||0)+dt;
+      if(this.scatter360Fire>=0.12){
+        this.scatter360Fire=0;
+        for(let i=0;i<8;i++) this.fireBullet(i*Math.PI/4);
+      }
+    }
+
+    // Active skill cooldowns tick down
+    for(let i=0;i<3;i++){if(this.activeCDs[i]>0)this.activeCDs[i]=Math.max(0,this.activeCDs[i]-dt);}
+    updateActiveSkillBarUI();
+
+    // Active effect timers
+    if(this.slowTimer>0) this.slowTimer=Math.max(0,this.slowTimer-dt);
+    if(this.shieldTimer>0) this.shieldTimer=Math.max(0,this.shieldTimer-dt);
+    if(this.scatterTimer>0) this.scatterTimer=Math.max(0,this.scatterTimer-dt);
+    if(this.empTimer>0) this.empTimer=Math.max(0,this.empTimer-dt);
+    if(this.overchargeTimer>0) this.overchargeTimer=Math.max(0,this.overchargeTimer-dt);
+    if(this.armorBreakTimer>0) this.armorBreakTimer=Math.max(0,this.armorBreakTimer-dt);
+    if(this.slashTimer>0) this.slashTimer=Math.max(0,this.slashTimer-dt);
+    if(this.timeMasterTimer>0) this.timeMasterTimer=Math.max(0,this.timeMasterTimer-dt);
+    if(this.reifudaTimer>0) this.reifudaTimer=Math.max(0,this.reifudaTimer-dt);
+    if(this.shuraRageTimer>0) this.shuraRageTimer=Math.max(0,this.shuraRageTimer-dt);
+
+    // Blackhole pull
+    if(this.bhTimer>0){
+      this.bhTimer=Math.max(0,this.bhTimer-dt);
+      const cx=canvas.width/2,cy=canvas.height/2;
+      this.enemies.slice().forEach(e=>{
+        const dx=cx-e.x,dy=cy-e.y,dist=Math.sqrt(dx*dx+dy*dy)+1;
+        e.x+=dx/dist*130*dt; e.y+=dy/dist*130*dt;
+        e.hp-=e.maxHP*0.05*dt;
+        if(e.hp<=0)this.killEnemy(e);
+      });
+    }
+
+    // Sanctuary damage tick
+    if(this.sanctuaryTimer>0){
+      this.sanctuaryTimer=Math.max(0,this.sanctuaryTimer-dt);
+      this.sanctuaryTick=(this.sanctuaryTick||0)+dt;
+      if(this.sanctuaryTick>=0.1){
+        this.sanctuaryTick=0;
+        const sr=90;
+        this.enemies.slice().forEach(e=>{
+          const dx=e.x-this.player.x,dy=e.y-this.player.y;
+          if(Math.sqrt(dx*dx+dy*dy)<sr+e.w/2){
+            e.hp-=e.maxHP*0.008;
+            if(e.hp<=0)this.killEnemy(e);
+          }
+        });
+      }
+    }
+
+    // Laser cannon tick
+    if(this.laserCannonTimer>0){
+      this.laserCannonTimer=Math.max(0,this.laserCannonTimer-dt);
+      this.laserCannonTick=(this.laserCannonTick||0)+dt;
+      if(this.laserCannonTick>=0.1){
+        this.laserCannonTick=0;
+        this.enemies.slice().forEach(e=>{e.hp-=5;if(e.hp<=0)this.killEnemy(e);});
+      }
+    }
+
+    // Slash visual
+    // (already ticked above)
+
+    // Skill timers
+    const cdm=this.player.skillCDMult||1;
+    if(this.player.hasBeam||this.player.hasSuperBeam){
+      this.beamCDTimer-=dt;
+      if(this.beamCDTimer<=0){
+        this.beamActive=true;
+        this.beamTimer=0;
+        this.beamDuration=(this.player.hasSuperBeam?3.5:2)*cdm;
+        this.beamCDTimer=(this.player.hasSuperBeam?7:7)*cdm;
+        this.beamHit=new Set();
+      }
+      if(this.beamActive){
+        this.beamTimer+=dt;
+        // damage every 0.1s
+        this.beamTickTimer=(this.beamTickTimer||0)+dt;
+        if(this.beamTickTimer>=0.1){
+          this.beamTickTimer=0;
+          this.enemies.slice().forEach(e=>{
+            const px=this.player.x;
+            if(e.x-e.w/2<px+10&&e.x+e.w/2>px-10){
+              if(this.player.hasSuperBeam){e.hp-=3+e.maxHP*0.008;}
+              else{e.hp-=0.5;}
+              if(e.hp<=0)this.killEnemy(e);
+            }
+          });
+        }
+        if(this.beamTimer>=this.beamDuration)this.beamActive=false;
+      }
+    }
+
+    if(this.player.hasBladeWave||this.player.hasSuperBlade){
+      this.bladeCDTimer-=dt;
+      if(this.bladeCDTimer<=0){
+        this.bladeWaves.push({y:this.getGOLine(),w:canvas.width,speed:400,hit:[],
+          dmg:this.player.hasSuperBlade?40:4,
+          pct:this.player.hasSuperBlade?0.15:0.05});
+        this.bladeCDTimer=(this.player.hasSuperBlade?6:6)*cdm;
+      }
+    }
+
+    if(this.player.hasChomp||this.player.hasSuperChomp){
+      this.chompCDTimer-=dt;
+      if(this.chompCDTimer<=0&&this.enemies.length){
+        const target=this.enemies[Math.floor(Math.random()*this.enemies.length)];
+        const dmg=this.player.hasSuperChomp?(target.maxHP*0.4+50):5;
+        target.hp-=dmg;
+        // CHOMP effect
+        for(let i=0;i<12;i++){
+          const angle=Math.random()*Math.PI*2;
+          this.particles.push({x:target.x,y:target.y,vx:Math.cos(angle)*120,vy:Math.sin(angle)*120,r:5,color:'#ff8800',alpha:1,life:0.5,text:i===0?'ガブリ！':null});
+        }
+        if(target.hp<=0)this.killEnemy(target);
+        this.chompCDTimer=(this.player.hasSuperChomp?5:5)*cdm;
+      }
+    }
+
+    if(this.player.hasRicochet){
+      this.ricochetCDTimer-=dt;
+      if(this.ricochetCDTimer<=0){
+        const angle=-Math.PI/4+Math.random()*Math.PI/2;
+        this.ricochets.push({x:this.player.x,y:this.player.y,vx:Math.sin(angle)*300,vy:-Math.cos(angle)*300,r:8,life:5,hit:[]});
+        this.ricochetCDTimer=5*cdm;
+      }
+    }
+
+    if(this.player.hasMissile||this.player.hasSuperMissile){
+      this.missileCDTimer-=dt;
+      if(this.missileCDTimer<=0&&this.enemies.length){
+        const target=this.enemies[Math.floor(Math.random()*this.enemies.length)];
+        this.missiles.push({x:target.x,y:target.y,warningTimer:1,exploded:false,
+          super:!!this.player.hasSuperMissile,radius:target.w*(this.player.hasSuperMissile?2.5:2)});
+        this.missileCDTimer=(this.player.hasSuperMissile?4:4)*cdm;
+      }
+    }
+
+    // Rose
+    if(this.player.hasRose||this.player.hasSuperRose){
+      this.roseTimer-=dt;
+      if(this.roseTimer<=0){
+        this.roseBurst=true;
+        const dur=this.player.hasSuperRose?3.5:3;
+        this.roseBurstTimer=dur;
+        this.roseTimer=8*cdm;
+      }
+      if(this.roseBurst){
+        this.roseBurstTimer-=dt;
+        if(this.roseBurstTimer<=0){this.roseBurst=false;}
+      }
+    }
+
+    // Eternity zone
+    if(this.player.hasEternity){
+      this.eternityTimer+=dt;
+      if(this.eternityTimer>=0.1){
+        this.eternityTimer=0;
+        const cx=canvas.width/2,cy=canvas.height/2;
+        const zr=40*(3.5);
+        this.enemies.slice().forEach(e=>{
+          const dx=e.x-cx,dy=e.y-cy;
+          if(Math.sqrt(dx*dx+dy*dy)<zr+e.w/2){
+            e.hp-=4+e.maxHP*0.008;
+            if(e.hp<=0)this.killEnemy(e);
+          }
+        });
+      }
+    }
+
+    // Update bullets
+    const pendingBullets=[];
+    this.bullets=this.bullets.filter(b=>{
+      b.x+=b.vx*dt;b.y+=b.vy*dt;
+      if(b.y<-20||b.x<-20||b.x>canvas.width+20)return false;
+      // Check enemy hits
+      for(let i=this.enemies.length-1;i>=0;i--){
+        const e=this.enemies[i];
+        if(b.hit.includes(e))continue;
+        if(Math.abs(b.x-e.x)<(e.w/2+b.r)&&Math.abs(b.y-e.y)<(e.h/2+b.r)){
+          if(!b.piercing)b.hit.push(e);
+          // Apply damage — super_armored:弾ダメ1/3（鉄壁破砕で解除）、armored:弾ダメは通常通り
+          if(b.special.blackHole&&Math.random()<0.04){
+            e.hp=0;
+          } else {
+            let dmg=b.dmg;
+            // 修羅の怒り：×2
+            if(this.shuraRageTimer>0) dmg*=2;
+            // 鬼神の兜：装甲・超装甲敵へのダメ1.5倍
+            if((e.type==='armored'||e.type==='super_armored')&&this.player.antiArmorMult) dmg*=this.player.antiArmorMult;
+            // 麒麟の脚甲：俊敵へのダメ+30%
+            if(e.type==='agile'&&this.player.antiAgileMult) dmg*=this.player.antiAgileMult;
+            if(e.type==='super_armored'&&this.armorBreakTimer<=0) dmg*=(1/3);
+            e.hp-=dmg;
+          }
+          // Status effects
+          if(b.special.superPoison){e.superPoisoned=true;}
+          else if(b.special.poison&&!e.superPoisoned){e.poisoned=true;}
+          if(b.special.ice&&!e.superPoisoned&&!e.poisoned){e.frozen=Math.max(e.frozen,0.8);}
+
+          // 爆発弾：周囲の敵にもダメ
+          if(this.player.hasExplosive||this.player.hasSuperExplosive||b.special._amaterasuExp){
+            const expR=(this.player.hasSuperExplosive)?80:45;
+            const expDmgPct=(this.player.hasSuperExplosive)?1.0:0.5;
+            // パーティクル爆発
+            for(let j=0;j<10;j++){const a=Math.random()*Math.PI*2,s=60+Math.random()*120;this.particles.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:4,color:'#f97316',alpha:1,life:0.6});}
+            this.enemies.forEach(e2=>{
+              if(e2===e)return;
+              const dx=e2.x-e.x,dy=e2.y-e.y;
+              if(Math.sqrt(dx*dx+dy*dy)<expR+e2.w/2){
+                e2.hp-=b.dmg*expDmgPct;
+                if(e2.hp<=0)this.killEnemy(e2);
+              }
+            });
+          }
+
+          if(e.hp<=0)this.killEnemy(e);
+          // Damage number - show with 1 decimal if not whole
+          const dispDmg=b.dmg;
+          const dispStr=Number.isInteger(dispDmg)?dispDmg.toString():(dispDmg>=10?dispDmg.toFixed(1):dispDmg.toFixed(2));
+          this.particles.push({x:e.x+Math.random()*20-10,y:e.y-10,vx:0,vy:-40,r:0,color:b.color,alpha:1,life:0.8,text:dispStr});
+
+          // 分裂弾
+          if((this.player.hasSplitBullet||this.player.hasSuperSplit)&&!b._isSplit){
+            const splitN=this.player.hasSuperSplit?4:2;
+            const baseAngle=Math.atan2(b.vy,b.vx);
+            const spread=this.player.hasSuperSplit?Math.PI/2:Math.PI/4;
+            for(let si=0;si<splitN;si++){
+              const a=baseAngle-spread*(splitN-1)/2+spread*si;
+              const spd=Math.sqrt(b.vx*b.vx+b.vy*b.vy);
+              pendingBullets.push({x:b.x,y:b.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,dmg:b.dmg*0.6,r:b.r*0.7,color:b.color,special:{...b.special},piercing:b.piercing,hit:[e],_isSplit:true});
+            }
+          }
+
+          // 連鎖稲妻
+          if((this.player.hasChainLightning||this.player.hasSuperChain)&&!b._chainDepth){
+            const chainProb=this.player.hasSuperChain?0.35:0.20;
+            const chainMax=this.player.hasSuperChain?5:3;
+            const chainPct=this.player.hasSuperChain?0.12:0.06;
+            if(Math.random()<chainProb){
+              let prev=e;let depth=0;
+              while(depth<chainMax){
+                const near=this.enemies.filter(x=>x!==prev&&x.hp>0).sort((ea,eb)=>{const da=(ea.x-prev.x)**2+(ea.y-prev.y)**2,db=(eb.x-prev.x)**2+(eb.y-prev.y)**2;return da-db;})[0];
+                if(!near)break;
+                const chainDmg=near.maxHP*chainPct;
+                let cd=chainDmg;if(near.type==='super_armored'&&this.armorBreakTimer<=0)cd*=0.5;
+                near.hp-=cd;
+                spawnParticleBurst(this,near.x,near.y,8,'#ffe066');
+                this.particles.push({x:near.x,y:near.y-10,vx:0,vy:-40,r:0,color:'#ffe066',alpha:1,life:0.7,text:'⚡'});
+                if(near.hp<=0)this.killEnemy(near);
+                prev=near;depth++;
+                if(Math.random()>chainProb)break;
+              }
+            }
+          }
+
+          // 霊符バフ：命中敵に呪い状態
+          if(this.reifudaTimer>0&&e.hp>0){
+            e._reifudaCurse=8; // 8秒間HP5%/s
+          }
+
+          if(!b.piercing)return false;
+        }
+      }
+      return b.hit.length===0||b.piercing;
+    });
+    if(pendingBullets.length) this.bullets.push(...pendingBullets);
+
+    // Update enemies
+    const goLine=this.getGOLine()-10;
+    for(let i=this.enemies.length-1;i>=0;i--){
+      const e=this.enemies[i];
+      if(e.frozen>0){e.frozen-=dt;continue;}
+
+      let spd=e.speed;
+      if(this.timeMasterTimer>0) spd*=0.10;
+      else if(this.slowTimer>0) spd*=0.5;
+      if(this.player.hasSuperGravity&&e.y>canvas.height*0.6) spd*=0.4;
+      else if(this.player.hasGravity&&e.y>canvas.height*0.6) spd*=0.6;
+
+      if(this.empTimer>0){
+        // Push upward
+        e.y-=70*dt;
+      } else {
+        e.y+=spd*(canvas.height/9)*dt;
+      }
+
+      // Drift horizontal movement
+      if(e.type==='drift'){
+        e.driftTimer+=dt;
+        if(e.driftTimer>=1.8){e.driftDir*=-1;e.driftTimer=0;}
+        e.x+=e.driftDir*(e.driftSpd||60)*dt;
+        e.x=Math.max(e.w/2,Math.min(canvas.width-e.w/2,e.x));
+      }
+
+      // Poison
+      if(e.poisoned){
+        e.poisonTimer+=dt;
+        if(e.poisonTimer>=0.1){
+          let pctDmg=e.maxHP*0.001;
+          if(this.armorBreakTimer<=0){
+            if(e.type==='super_armored') pctDmg*=0.5;
+          }
+          const red=this.pctDmgReduction(e.maxHP);
+          e.hp-=0.1+(pctDmg - pctDmg*red); e.poisonTimer=0;
+        }
+      }
+      if(e.superPoisoned){
+        e.superPoisonTimer+=dt;
+        if(e.superPoisonTimer>=0.1){
+          let pctDmg=e.maxHP*0.01;
+          if(this.armorBreakTimer<=0){
+            if(e.type==='super_armored') pctDmg*=0.5;
+          }
+          const red=this.pctDmgReduction(e.maxHP);
+          e.hp-=1+(pctDmg - pctDmg*red); e.superPoisonTimer=0;
+        }
+      }
+
+      // 呪い：出現0.5秒後にHP削り
+      if(e.curseTimer!==null&&!e.cursed){
+        e.curseTimer-=dt;
+        if(e.curseTimer<=0){
+          e.cursed=true;
+          let pct=this.player.hasSuperCurse?0.25:0.10;
+          if(this.armorBreakTimer<=0){
+            if(e.type==='super_armored') pct*=0.5;
+          }
+          const rawCurse=e.maxHP*pct;
+          const redC=this.pctDmgReduction(e.maxHP);
+          e.hp-=(rawCurse - rawCurse*redC);
+          // 呪いエフェクト（紫パーティクル、強化版は大きく）
+          const n=this.player.hasSuperCurse?22:12;
+          const col=this.player.hasSuperCurse?'#b030ff':'#8855cc';
+          for(let j=0;j<n;j++){
+            const a=Math.random()*Math.PI*2;
+            const s=(this.player.hasSuperCurse?100:60)+Math.random()*100;
+            this.particles.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:this.player.hasSuperCurse?5:3,color:col,alpha:1,life:0.8});
+          }
+          if(e.hp<=0){this.killEnemy(e);continue;}
+        }
+      }
+      if(e.hp<=0){this.killEnemy(e);continue;}
+
+      // 霊符の呪いDoT（HP5%/s、8秒間）
+      if(e._reifudaCurse>0){
+        e._reifudaCurse-=dt;
+        e._reifudaTick=(e._reifudaTick||0)+dt;
+        if(e._reifudaTick>=0.2){
+          let rd=e.maxHP*0.05*0.2;
+          if(e.type==='super_armored'&&this.armorBreakTimer<=0)rd*=0.5;
+          const redR=this.pctDmgReduction(e.maxHP);
+          e.hp-=(rd - rd*redR);
+          this.particles.push({x:e.x+Math.random()*16-8,y:e.y-8,vx:0,vy:-30,r:0,color:'#cc44ff',alpha:1,life:0.5,text:'呪'});
+          e._reifudaTick=0;
+          if(e.hp<=0){this.killEnemy(e);continue;}
+        }
+      }
+
+      if(e.y>=goLine){
+        if(this.shieldTimer>0){
+          const idx=this.enemies.indexOf(e);
+          if(idx>=0)this.enemies.splice(idx,1);
+        } else {
+          this.gameOver();return;
+        }
+      }
+    }
+
+    // Mines
+    this.mines=this.mines.filter(m=>{
+      if(!m.alive)return false;
+      for(let i=this.enemies.length-1;i>=0;i--){
+        const e=this.enemies[i];
+        if(Math.abs(e.x-m.x)<e.w/2+m.r&&Math.abs(e.y-m.y)<e.h/2+m.r){
+          m.alive=false;
+          e.hp-=50;
+          spawnParticleBurst(this,m.x,m.y,14,'#f97316');
+          if(e.hp<=0)this.killEnemy(e);
+          return false;
+        }
+      }
+      return true;
+    });
+
+    // Meteors
+    this.meteors=this.meteors.filter(m=>{
+      if(m.done)return false;
+      const dx=m.tx-m.x,dy=m.ty-m.y,dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<10){
+        m.done=true;
+        this.enemies.slice().forEach(e=>{
+          const ddx=e.x-m.tx,ddy=e.y-m.ty;
+          if(Math.sqrt(ddx*ddx+ddy*ddy)<m.r+e.w/2){
+            this.applyPctDmg(e, m.pctDmg||0.20, m.flatDmg||30);
+          }
+        });
+        spawnParticleBurst(this,m.tx,m.ty,20,'#f97316');
+        return false;
+      }
+      m.x+=dx/dist*m.spd*dt; m.y+=dy/dist*m.spd*dt;
+      return true;
+    });
+
+    // Ricochet bullets
+    this.ricochets=this.ricochets.filter(r=>{
+      r.life-=dt;
+      if(r.life<=0)return false;
+      r.x+=r.vx*dt;r.y+=r.vy*dt;
+      if(r.x<0){r.x=0;r.vx*=-1;}
+      if(r.x>canvas.width){r.x=canvas.width;r.vx*=-1;}
+      if(r.y<0){r.y=0;r.vy*=-1;}
+      for(let i=this.enemies.length-1;i>=0;i--){
+        const e=this.enemies[i];
+        if(r.hit.includes(e))continue;
+        if(Math.abs(r.x-e.x)<e.w/2+r.r&&Math.abs(r.y-e.y)<e.h/2+r.r){
+          r.hit.push(e);
+          let rdmg=e.maxHP*0.35;
+          if(e.type==='super_armored'&&this.armorBreakTimer<=0) rdmg*=0.5;
+          e.hp-=rdmg;
+          if(e.hp<=0)this.killEnemy(e);
+        }
+      }
+      return true;
+    });
+
+    // Blade waves
+    this.bladeWaves=this.bladeWaves.filter(w=>{
+      w.y-=w.speed*dt;
+      if(w.y<-20)return false;
+      for(let i=this.enemies.length-1;i>=0;i--){
+        const e=this.enemies[i];
+        if(w.hit.includes(e))continue;
+        if(Math.abs(e.y-w.y)<e.h/2+4){
+          w.hit.push(e);
+          e.hp-=(w.dmg+e.maxHP*w.pct);
+          if(e.hp<=0)this.killEnemy(e);
+        }
+      }
+      return true;
+    });
+
+    // Missiles
+    this.missiles=this.missiles.filter(m=>{
+      if(m.exploded)return false;
+      m.warningTimer-=dt;
+      if(m.warningTimer<=0){
+        m.exploded=true;
+        const r=m.radius;
+        for(let i=this.enemies.length-1;i>=0;i--){
+          const e=this.enemies[i];
+          const dx=e.x-m.x,dy=e.y-m.y;
+          if(Math.sqrt(dx*dx+dy*dy)<r+e.w/2){
+            let mdmg=m.super?(e.maxHP*0.25+100):(e.maxHP*0.15+5);
+            if(e.type==='super_armored'&&this.armorBreakTimer<=0) mdmg*=0.5;
+            e.hp-=mdmg;
+            if(e.hp<=0)this.killEnemy(e);
+          }
+        }
+        // Explosion particles
+        for(let i=0;i<20;i++){
+          const a=Math.random()*Math.PI*2,s=100+Math.random()*200;
+          this.particles.push({x:m.x,y:m.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:6,color:m.super?'#ff8800':'#ff4400',alpha:1,life:0.8});
+        }
+      }
+      return !m.exploded;
+    });
+
+    // Water balls
+    this.waterBalls=this.waterBalls.filter(w=>{
+      const dx=w.tx-w.x,dy=w.ty-w.y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<10){
+        // Find nearest and damage
+        this.enemies.slice().forEach(e=>{
+          const d=Math.sqrt((e.x-w.tx)**2+(e.y-w.ty)**2);
+          if(d<e.w/2+20){e.hp-=e.maxHP*0.05;if(e.hp<=0)this.killEnemy(e);}
+        });
+        return false;
+      }
+      w.x+=dx/dist*w.speed*dt;
+      w.y+=dy/dist*w.speed*dt;
+      return true;
+    });
+
+    // Update particles
+    this.particles=this.particles.filter(p=>{
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      p.alpha-=dt/p.life;
+      return p.alpha>0;
+    });
+
+    // Shop timer
+    this.shopTimer-=dt;
+    if(this.shopTimer<=0){
+      this.openShop();
+      return;
+    }
+
+    // Score
+    this.score=Math.floor(this.time*10+this.kills*50);
+  },
+
+  draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // Background — 漆黒の夜空 × 藍染グラデ
+    const bgGrad=ctx.createLinearGradient(0,0,0,canvas.height);
+    bgGrad.addColorStop(0,'#050a18');
+    bgGrad.addColorStop(0.5,'#0d1a30');
+    bgGrad.addColorStop(1,'#080e20');
+    ctx.fillStyle=bgGrad;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // 星屑エフェクト（ランダムきらめき）
+    const t2=Date.now()/1000;
+    for(let i=0;i<50;i++){
+      const sx=((i*137.5+83)%canvas.width);
+      const sy=((i*97.3+61)%canvas.height);
+      const blink=0.2+Math.abs(Math.sin(t2*1.5+i*0.7))*0.8;
+      const sr=0.5+Math.sin(t2*2+i)*0.4;
+      const cols=['255,255,220','200,220,255','255,200,230','180,255,240'][i%4];
+      ctx.fillStyle=`rgba(${cols},${blink*0.6})`;
+      ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
+    }
+    // 流れ星（たまに）
+    const shootStar=Math.floor(t2*0.3)%7;
+    const ssx=((shootStar*211+t2*0.1)%1)*canvas.width;
+    const ssy=((shootStar*137)%1)*canvas.height*0.6;
+    const ssAlpha=Math.max(0,0.7-((t2*0.3)%1)*3);
+    if(ssAlpha>0){
+      ctx.strokeStyle=`rgba(220,240,255,${ssAlpha})`;
+      ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(ssx,ssy);ctx.lineTo(ssx+30,ssy+12);ctx.stroke();
+    }
+
+    // Gravity zone
+    const goLine=this.getGOLine();
+    if(this.player.hasSuperGravity||this.player.hasGravity){
+      const zy=canvas.height*0.6;
+      const alpha=this.player.hasSuperGravity?0.12:0.06;
+      ctx.fillStyle=`rgba(30,80,200,${alpha})`;
+      ctx.fillRect(0,zy,canvas.width,goLine-zy);
+      ctx.strokeStyle=`rgba(50,130,255,${alpha*2})`;
+      ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(0,zy);ctx.lineTo(canvas.width,zy);ctx.stroke();
+    }
+
+    // Eternity zone
+    if(this.player.hasEternity){
+      const cx=canvas.width/2,cy=canvas.height/2;
+      const zr=40*3.5;
+      // Swirling effect
+      const t=Date.now()/1000;
+      for(let i=0;i<3;i++){
+        const a=t*2+i*Math.PI*2/3;
+        const grd=ctx.createRadialGradient(cx,cy,0,cx,cy,zr);
+        grd.addColorStop(0,'rgba(180,0,0,0.15)');
+        grd.addColorStop(1,'rgba(100,0,0,0)');
+        ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.translate(-cx,-cy);
+        ctx.fillStyle=grd;
+        ctx.beginPath();ctx.arc(cx,cy,zr,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+      }
+      ctx.strokeStyle='rgba(200,0,0,0.5)';
+      ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(cx,cy,zr,0,Math.PI*2);ctx.stroke();
+    }
+
+    // Rose overlay
+    if(this.roseBurst){
+      const alpha=this.player.hasSuperRose?0.12:0.07;
+      ctx.fillStyle=`rgba(255,50,100,${alpha})`;
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+    }
+
+    // Laser
+    if(this.player.hasLaser||this.player.hasSuperLaser){
+      const ly=canvas.height/2;
+      const grd=ctx.createLinearGradient(0,ly-4,0,ly+4);
+      grd.addColorStop(0,'rgba(0,0,0,0)');
+      grd.addColorStop(0.5,this.player.hasSuperLaser?'rgba(255,100,0,0.8)':'rgba(0,200,255,0.6)');
+      grd.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=grd;
+      ctx.fillRect(0,ly-4,canvas.width,8);
+      // Damage check per frame - reset _laserHit each frame
+      this.enemies.forEach(e=>{ e._laserHit=false; });
+      this.enemies.slice().forEach(e=>{
+        if(!e._laserHit&&Math.abs(e.y-ly)<e.h/2+4){
+          e._laserHit=true;
+          e.hp-=this.player.hasSuperLaser?(e.maxHP*0.1+50):4;
+          if(e.hp<=0)this.killEnemy(e);
+        }
+      });
+    }
+
+    // Beam
+    if(this.beamActive){
+      const bx=this.player.x;
+      const grad=ctx.createLinearGradient(bx-8,0,bx+8,0);
+      grad.addColorStop(0,'rgba(0,0,0,0)');
+      grad.addColorStop(0.5,this.player.hasSuperBeam?'rgba(255,215,0,0.9)':'rgba(0,150,255,0.9)');
+      grad.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=grad;
+      ctx.fillRect(bx-8,0,16,this.player.y);
+    }
+
+    // Blade waves
+    this.bladeWaves.forEach(w=>{
+      ctx.strokeStyle='rgba(150,200,255,0.7)';
+      ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(0,w.y);ctx.lineTo(canvas.width,w.y);ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,0.3)';
+      ctx.lineWidth=8;
+      ctx.beginPath();ctx.moveTo(0,w.y);ctx.lineTo(canvas.width,w.y);ctx.stroke();
+    });
+
+    // Missile warnings
+    this.missiles.forEach(m=>{
+      if(!m.exploded){
+        const r=m.radius;
+        const alpha=0.3+0.3*Math.sin(Date.now()/100);
+        ctx.strokeStyle=`rgba(255,0,0,${alpha})`;
+        ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(m.x,m.y,r,0,Math.PI*2);ctx.stroke();
+        ctx.fillStyle=`rgba(255,0,0,${alpha*0.3})`;
+        ctx.fill();
+      }
+    });
+
+    // Mines
+    this.mines.forEach(m=>{
+      if(!m.alive)return;
+      ctx.save();
+      ctx.shadowColor='#f97316';ctx.shadowBlur=10;
+      ctx.fillStyle='#1c1917';ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#f97316';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#f97316';ctx.font='bold 10px "Zen Maru Gothic", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('💥',m.x,m.y);
+      ctx.restore();
+    });
+
+    // Meteors
+    this.meteors.forEach(m=>{
+      if(m.done)return;
+      ctx.save();
+      ctx.shadowColor='#f97316';ctx.shadowBlur=16;
+      ctx.fillStyle='#78350f';ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='#f97316';ctx.lineWidth=2;ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#fbbf24';ctx.font='bold 12px "Zen Maru Gothic", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('☄️',m.x,m.y);
+      ctx.restore();
+    });
+
+    // Active skill effects — blackhole
+    if(this.bhTimer>0){
+      const cx=canvas.width/2,cy=canvas.height/2,t=Date.now()/1000;
+      const grd=ctx.createRadialGradient(cx,cy,0,cx,cy,90);
+      grd.addColorStop(0,'rgba(0,0,0,0.5)');grd.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=grd;ctx.beginPath();ctx.arc(cx,cy,90,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=`rgba(200,100,255,${0.4+0.3*Math.sin(t*6)})`;ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(cx,cy,90,0,Math.PI*2);ctx.stroke();
+    }
+    // Sanctuary glow
+    if(this.sanctuaryTimer>0){
+      const grd=ctx.createRadialGradient(this.player.x,this.player.y,0,this.player.x,this.player.y,90);
+      grd.addColorStop(0,'rgba(52,211,153,0.12)');grd.addColorStop(1,'rgba(52,211,153,0)');
+      ctx.fillStyle=grd;ctx.beginPath();ctx.arc(this.player.x,this.player.y,90,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(52,211,153,0.5)';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.arc(this.player.x,this.player.y,90,0,Math.PI*2);ctx.stroke();
+    }
+    // Laser cannon beam
+    if(this.laserCannonTimer>0){
+      const t=Date.now()/1000;
+      ctx.strokeStyle=`rgba(0,120,255,${0.6+0.3*Math.sin(t*20)})`;ctx.lineWidth=6;
+      ctx.beginPath();ctx.moveTo(0,canvas.height/2);ctx.lineTo(canvas.width,canvas.height/2);ctx.stroke();
+      ctx.strokeStyle='rgba(150,200,255,0.4)';ctx.lineWidth=14;
+      ctx.beginPath();ctx.moveTo(0,canvas.height/2);ctx.lineTo(canvas.width,canvas.height/2);ctx.stroke();
+    }
+    // Slash visual
+    if(this.slashTimer>0){
+      ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=4;
+      ctx.beginPath();ctx.moveTo(this.slashX,0);ctx.lineTo(this.slashX,canvas.height);ctx.stroke();
+    }
+    // Overcharge aura
+    if(this.overchargeTimer>0){
+      ctx.strokeStyle=`rgba(100,180,255,${0.3+0.2*Math.sin(Date.now()/200)})`;ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(this.player.x,this.player.y,24,0,Math.PI*2);ctx.stroke();
+    }
+    // Slow/EMP screen tint
+    if(this.slowTimer>0){ctx.fillStyle='rgba(100,150,255,0.06)';ctx.fillRect(0,0,canvas.width,canvas.height);}
+    if(this.empTimer>0){ctx.fillStyle='rgba(255,230,50,0.06)';ctx.fillRect(0,0,canvas.width,canvas.height);}
+
+    // Enemies - rounded squares with type color coding
+    this.enemies.forEach(e=>{
+      const hpPct=Math.max(0,e.hp/e.maxHP);
+      let r,g,b;
+      if(e.type==='drift'){
+        r=Math.floor(30+(1-hpPct)*60);g=Math.floor(160+hpPct*50);b=230;
+      } else if(e.type==='super_armored'){
+        // ダークレッド〜黒
+        r=Math.floor(100+hpPct*60);g=Math.floor(10+hpPct*20);b=Math.floor(10+hpPct*15);
+      } else if(e.type==='armored'){
+        r=Math.floor(90+hpPct*80);g=Math.floor(100+hpPct*80);b=Math.floor(130+hpPct*70);
+      } else if(e.type==='agile'){
+        // 鮮やかな青（俊敏敵）
+        r=Math.floor(30+hpPct*20);g=Math.floor(100+hpPct*80);b=255;
+      } else {
+        if(hpPct>0.5){r=Math.floor((1-hpPct)*2*255);g=220;b=60;}
+        else{r=255;g=Math.floor(hpPct*2*220);b=60;}
+      }
+
+      ctx.save();
+      const ew=e.w,eh=e.h,ex=e.x-ew/2,ey=e.y-eh/2;
+      const radius=8;
+      ctx.shadowColor=`rgb(${r},${g},${b})`;
+      ctx.shadowBlur=e.type==='super_armored'?16:e.type==='armored'?6:12;
+      if(e.frozen>0) ctx.fillStyle='#93c5fd';
+      else if(e.superPoisoned) ctx.fillStyle='#c084fc';
+      else if(e.poisoned) ctx.fillStyle='#a855f7';
+      else ctx.fillStyle=`rgb(${r},${g},${b})`;
+      ctx.beginPath();ctx.roundRect(ex,ey,ew,eh,radius);ctx.fill();
+      ctx.shadowBlur=0;
+
+      // ボーダー
+      if(e.type==='super_armored'){
+        // 二重ボーダー（鉄板感）
+        const active=this.armorBreakTimer>0;
+        ctx.strokeStyle=active?'rgba(248,113,113,0.9)':'rgba(255,80,80,0.9)';
+        ctx.lineWidth=active?2:5;
+        ctx.beginPath();ctx.roundRect(ex,ey,ew,eh,radius);ctx.stroke();
+        if(!active){
+          ctx.strokeStyle='rgba(80,0,0,0.8)';ctx.lineWidth=2;
+          ctx.beginPath();ctx.roundRect(ex+3,ey+3,ew-6,eh-6,6);ctx.stroke();
+          // ⚠マーク
+          ctx.fillStyle='rgba(255,80,80,0.8)';ctx.font='bold 8px "Zen Maru Gothic", sans-serif';
+          ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.fillText('⚠',e.x,e.y+14);
+        }
+      } else if(e.type==='armored'){
+        ctx.strokeStyle=this.armorBreakTimer>0?'rgba(248,113,113,0.7)':'rgba(200,220,255,0.8)';
+        ctx.lineWidth=this.armorBreakTimer>0?2:4;
+        ctx.beginPath();ctx.roundRect(ex,ey,ew,eh,radius);ctx.stroke();
+      } else if(e.type==='agile'){
+        // 青い二重ライン
+        ctx.strokeStyle='rgba(100,200,255,0.9)';ctx.lineWidth=3;
+        ctx.beginPath();ctx.roundRect(ex,ey,ew,eh,radius);ctx.stroke();
+        ctx.strokeStyle='rgba(180,240,255,0.4)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.roundRect(ex+3,ey+3,ew-6,eh-6,5);ctx.stroke();
+      } else {
+        ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=2;
+        ctx.beginPath();ctx.roundRect(ex,ey,ew,eh,radius);ctx.stroke();
+      }
+      // Drift: direction arrow
+      if(e.type==='drift'){
+        ctx.fillStyle='rgba(255,255,255,0.55)';ctx.font='bold 9px "Zen Maru Gothic", sans-serif';
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(e.driftDir>0?'▶':'◀',e.x,e.y+14);
+      }
+      // Agile: ⚡マーク
+      if(e.type==='agile'){
+        ctx.fillStyle='rgba(150,220,255,0.8)';ctx.font='bold 8px "Zen Maru Gothic", sans-serif';
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText('⚡',e.x,e.y+14);
+      }
+      ctx.restore();
+      ctx.fillStyle='white';ctx.font='bold 11px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(Math.max(0,Math.ceil(e.hp)),e.x,e.y);
+    });
+
+    // Water balls
+    this.waterBalls.forEach(w=>{
+      ctx.fillStyle='rgba(100,180,255,0.8)';
+      ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,Math.PI*2);ctx.fill();
+    });
+
+    // Ricochet bullets
+    this.ricochets.forEach(r=>{
+      ctx.fillStyle='rgba(255,220,0,0.9)';
+      ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,Math.PI*2);ctx.fill();
+    });
+
+    // Bullets — グロー付き
+    this.bullets.forEach(b=>{
+      const r=b.r||8;
+      // グロー外層
+      ctx.globalAlpha=0.18;
+      ctx.fillStyle=b.color;
+      ctx.beginPath();ctx.arc(b.x,b.y,r*2.8,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=0.35;
+      ctx.beginPath();ctx.arc(b.x,b.y,r*1.8,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=1;
+
+      if(b.special.blackHole){
+        ctx.fillStyle='#080808';
+        ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(200,180,255,0.9)';ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.stroke();
+        ctx.strokeStyle='rgba(150,100,255,0.4)';ctx.lineWidth=4;
+        ctx.beginPath();ctx.arc(b.x,b.y,r+3,0,Math.PI*2);ctx.stroke();
+      } else if(b.special.ice){
+        ctx.fillStyle=b.color;
+        ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(160,230,255,0.9)';ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(b.x,b.y,r+1,0,Math.PI*2);ctx.stroke();
+      } else if(b.special.superPoison){
+        ctx.fillStyle=b.color;
+        ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(200,0,255,0.8)';ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(b.x,b.y,r+2,0,Math.PI*2);ctx.stroke();
+      } else if(b.special.poison){
+        ctx.fillStyle=b.color;
+        ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='rgba(140,60,255,0.7)';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.arc(b.x,b.y,r+1,0,Math.PI*2);ctx.stroke();
+      } else {
+        ctx.fillStyle=b.color;
+        ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fill();
+      }
+    });
+
+    // Particles
+    this.particles.forEach(p=>{
+      const a=Math.max(0,p.alpha);
+      if(p.text){
+        ctx.globalAlpha=a;
+        ctx.fillStyle=p.color;
+        ctx.font='bold 14px "Zen Maru Gothic", sans-serif';
+        ctx.textAlign='center';
+        ctx.fillText(p.text,p.x,p.y);
+        ctx.globalAlpha=1;
+      } else if(p.ring){
+        // 衝撃波リング
+        const rr=p.ringR||0;
+        ctx.globalAlpha=a*0.7;
+        ctx.strokeStyle=p.color;
+        ctx.lineWidth=3*(1-rr/(p.ringMax||80));
+        ctx.beginPath();ctx.arc(p.x,p.y,rr,0,Math.PI*2);ctx.stroke();
+        ctx.globalAlpha=1;
+        p.ringR=(p.ringR||0)+(p.ringMax||80)/((p.life||0.35)*60);
+      } else {
+        // グロー付きスパーク
+        ctx.globalAlpha=a*0.25;
+        ctx.fillStyle=p.color;
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r*2.5,0,Math.PI*2);ctx.fill();
+        ctx.globalAlpha=a;
+        ctx.fillStyle=p.color;
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+        ctx.globalAlpha=1;
+      }
+    });
+
+    // Player — 侍機体スタイル
+    const px=this.player.x,py=this.player.y;
+    const pw=this.player.w,ph=this.player.h;
+    const pt=Date.now()/1000;
+
+    // エンジン噴射炎（多層グロー）
+    for(let g=3;g>=1;g--){
+      const gr=ctx.createRadialGradient(px,py+ph/2+4,0,px,py+ph/2+4,12*g);
+      gr.addColorStop(0,`rgba(255,220,80,${0.7/g})`);
+      gr.addColorStop(0.4,`rgba(255,100,30,${0.4/g})`);
+      gr.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=gr;
+      ctx.beginPath();ctx.arc(px,py+ph/2+4,12*g,0,Math.PI*2);ctx.fill();
+    }
+    // 噴射炎本体（ゆらゆら）
+    const flameH=14+Math.sin(pt*20)*4;
+    const flameGrad=ctx.createLinearGradient(px,py+ph/2,px,py+ph/2+flameH+8);
+    flameGrad.addColorStop(0,'rgba(255,255,150,0.95)');
+    flameGrad.addColorStop(0.4,'rgba(255,140,30,0.8)');
+    flameGrad.addColorStop(1,'rgba(255,50,0,0)');
+    ctx.fillStyle=flameGrad;
+    ctx.beginPath();
+    ctx.moveTo(px-8,py+ph/2);
+    ctx.quadraticCurveTo(px+Math.sin(pt*18)*4,py+ph/2+flameH/2,px,py+ph/2+flameH+8);
+    ctx.quadraticCurveTo(px+Math.sin(pt*18+1)*4,py+ph/2+flameH/2,px+8,py+ph/2);
+    ctx.closePath();ctx.fill();
+
+    // 機体本体 — 朱色 × 金
+    const shipGrad=ctx.createLinearGradient(px-pw/2,py,px+pw/2,py);
+    shipGrad.addColorStop(0,'#c0392b');
+    shipGrad.addColorStop(0.3,'#e74c3c');
+    shipGrad.addColorStop(0.5,'#ff6b4a');
+    shipGrad.addColorStop(0.7,'#e74c3c');
+    shipGrad.addColorStop(1,'#c0392b');
+    ctx.fillStyle=shipGrad;
+    ctx.beginPath();
+    ctx.moveTo(px,py-ph/2-8);           // 先端
+    ctx.lineTo(px+pw/2+4,py+ph/2+2);    // 右翼端
+    ctx.lineTo(px+pw/4,py+ph/2-4);
+    ctx.lineTo(px,py+ph/2);
+    ctx.lineTo(px-pw/4,py+ph/2-4);
+    ctx.lineTo(px-pw/2-4,py+ph/2+2);    // 左翼端
+    ctx.closePath();ctx.fill();
+    // 金縁
+    ctx.strokeStyle='rgba(255,210,80,0.9)';ctx.lineWidth=2;ctx.stroke();
+
+    // コックピット（藍）
+    const cpGrad=ctx.createRadialGradient(px-2,py-6,1,px,py-4,8);
+    cpGrad.addColorStop(0,'rgba(180,230,255,1)');
+    cpGrad.addColorStop(0.6,'rgba(60,130,200,0.9)');
+    cpGrad.addColorStop(1,'rgba(20,60,120,0.8)');
+    ctx.fillStyle=cpGrad;
+    ctx.beginPath();ctx.ellipse(px,py-5,6,9,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(180,240,255,0.7)';ctx.lineWidth=1;ctx.stroke();
+
+    // 機体ハイライト
+    ctx.strokeStyle='rgba(255,255,180,0.25)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(px,py-ph/2-6);ctx.lineTo(px+pw/4,py+ph/2-6);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(px,py-ph/2-6);ctx.lineTo(px-pw/4,py+ph/2-6);ctx.stroke();
+
+    // Game over line — 朱色点線
+    const goLineGrad=ctx.createLinearGradient(0,0,canvas.width,0);
+    goLineGrad.addColorStop(0,'rgba(255,80,80,0)');
+    goLineGrad.addColorStop(0.15,'rgba(255,80,80,0.7)');
+    goLineGrad.addColorStop(0.85,'rgba(255,80,80,0.7)');
+    goLineGrad.addColorStop(1,'rgba(255,80,80,0)');
+    ctx.strokeStyle=goLineGrad;
+    ctx.lineWidth=2.5;
+    ctx.setLineDash([12,5]);
+    ctx.beginPath();ctx.moveTo(0,goLine);ctx.lineTo(canvas.width,goLine);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,100,100,0.75)';
+    ctx.font='bold 10px "Zen Maru Gothic", sans-serif';ctx.textAlign='left';
+    ctx.fillText('⚠ GAME OVER LINE',8,goLine-6);
+
+    // HUD
+    document.getElementById('hudPower').textContent=this.getEffectivePower().toFixed(2);
+    document.getElementById('hudFireRate').textContent=this.getEffectiveFireRate().toFixed(2);
+    document.getElementById('hudShopTimer').textContent=Math.ceil(this.shopTimer);
+    document.getElementById('hudGold').textContent=Math.floor(this.player.gold);
+    document.getElementById('hudGems').textContent=Math.floor(this.player.gems||0);
+    document.getElementById('hudScore').textContent=this.score;
+  },
+
+  gameOver(){
+    this.running=false;
+    devModeActive=false;
+    this._devInventory=null;
+    this._devActiveOwned=null;
+    // 復活チェック（reviveCount対応）
+    const reviveLeft=this.player.reviveCount||((this.player.revive&&!this.player.reviveUsed)?1:0);
+    if(reviveLeft>0){
+      if(this.player.reviveCount) this.player.reviveCount--;
+      else{this.player.reviveUsed=true;this.player.revive=false;}
+      this.enemies=[];
+      // 不死の鎧：復活時に周囲爆発
+      const bodyEqId=saveData.equipped.body;
+      if(bodyEqId==='undying_armor'){
+        spawnParticleBurst(this,this.player.x,this.player.y,40,'#ff9900');
+      }
+      this.running=true;
+      return;
+    }
+
+    // 統計更新
+    const earnedGems=this.player.gems||0;
+    saveData.gems=(saveData.gems||0)+earnedGems;
+    saveData.stats.totalKills=(saveData.stats.totalKills||0)+this.kills;
+    saveData.stats.totalPlayTime=(saveData.stats.totalPlayTime||0)+this.time;
+    saveData.stats.totalGames=(saveData.stats.totalGames||0)+1;
+    saveData.stats.totalGems=(saveData.stats.totalGems||0)+earnedGems;
+    if(this.time>=(saveData.stats.bestTime||0)) saveData.stats.bestTime=Math.floor(this.time);
+    setSave(saveData);
+
+    const finalScore=this.score;
+    if(finalScore>saveData.bestScore){saveData.bestScore=finalScore;setSave(saveData);}
+    if(this.hardMode&&finalScore>saveData.hardBestScore){saveData.hardBestScore=finalScore;setSave(saveData);}
+    if(this.hardMode){
+      saveData.stats.hardGames=(saveData.stats.hardGames||0)+1;
+      if(Math.floor(this.time)>(saveData.stats.hardBestTime||0)) saveData.stats.hardBestTime=Math.floor(this.time);
+      setSave(saveData);
+    }
+
+    // 実績チェック
+    checkAchievements();
+    // デイリーミッション進捗チェック
+    checkDailyProgress(this.kills, Math.floor(this.time));
+
+    document.getElementById('goTime').textContent=Math.floor(this.time);
+    document.getElementById('goKills').textContent=this.kills;
+    document.getElementById('goScore').textContent=finalScore;
+    document.getElementById('goHigh').textContent=saveData.bestScore;
+    // ハードモード表示
+    const goTitle=document.getElementById('goTitle');
+    const goHardRow=document.getElementById('goHardRow');
+    const goHardHighRow=document.getElementById('goHardHighRow');
+    if(this.hardMode){
+      goTitle.innerHTML='GAME OVER <span style="color:#f87171;font-size:18px;">🔥HARD</span>';
+      goHardRow.classList.remove('hidden');
+      goHardHighRow.classList.remove('hidden');
+      document.getElementById('goHardScore').textContent=finalScore;
+      document.getElementById('goHardHigh').textContent=saveData.hardBestScore;
+    } else {
+      goTitle.textContent='GAME OVER';
+      goHardRow.classList.add('hidden');
+      goHardHighRow.classList.add('hidden');
+    }
+
+    document.getElementById('gameCanvas').classList.add('hidden');
+    document.getElementById('gameUI').classList.add('hidden');
+    document.getElementById('touchBar').classList.add('hidden');
+    document.getElementById('activeSkillBar').classList.add('hidden');
+    document.getElementById('gameOverScreen').classList.remove('hidden');
+  },
+
+  openShop(){
+    this.running=false;
+    this.shopTimer=this.shopInterval;
+    renderShop();
+    document.getElementById('shopScreen').classList.remove('hidden');
+    document.getElementById('touchBar').classList.add('hidden');
+    document.getElementById('activeSkillBar').classList.add('hidden');
+    document.getElementById('shopGoldDisplay').textContent=Math.floor(this.player.gold);
+  },
+};
+
+function closeShop(){
+  document.getElementById('shopScreen').classList.add('hidden');
+  document.getElementById('touchBar').classList.remove('hidden');
+  document.getElementById('activeSkillBar').classList.remove('hidden');
+  game.running=true;
+}
+
+// =====================================================
+// SHOP RENDERING
+// =====================================================
+function renderShop(){
+  const container=document.getElementById('shopGrid');
+  const p=game.player;
+  const discount=p.shopDiscount||0;
+
+  const items=[];
+  SHOP_SKILLS.forEach(skill=>{
+    // 超スキル：通常版が購入済みのときのみ表示。かつ超スキル自身が未購入のとき
+    if(skill.type==='super'){
+      if(!game.superSkills.has(skill.id)) return; // 通常版未購入→非表示
+      if(game.skills[skill.id]) return;            // 超スキル購入済み→非表示
+    }
+    // once：購入済みなら非表示
+    if(skill.type==='once' && game.skills[skill.id]) return;
+    // stackable：上限
+    const level=game.skills[skill.id]||0;
+    if(skill.max && level>=skill.max) return;
+
+    let price;
+    if(skill.type==='stackable'){
+      price=Math.ceil(skill.basePrice*Math.pow(skill.priceScale,level));
+    } else {
+      price=skill.price;
+    }
+    price=Math.ceil(price*(1-discount));
+
+    const canAfford=p.gold>=price;
+    const isSuper=skill.type==='super';
+
+    items.push(`<div class="shop-item${isSuper?' super-skill':''}${!canAfford?' cant-afford':''}" onclick="${canAfford?`buySkill('${skill.id}',${price})`:''}">
+      ${isSuper?'<div class="super-badge">SUPER</div>':''}
+      <div class="skill-name">${skill.name}${level>0?` Lv.${level}`:''}</div>
+      <div class="skill-desc">${skill.desc}</div>
+      <div class="skill-price">💰 ${price}</div>
+    </div>`);
+  });
+
+  container.innerHTML=items.join('');
+  document.getElementById('shopGoldDisplay').textContent=Math.floor(p.gold);
+}
+
+function buySkill(id,price){
+  const skill=SHOP_SKILLS.find(s=>s.id===id);
+  if(!skill)return;
+  const p=game.player;
+  if(p.gold<price)return;
+  p.gold-=price;
+
+  const level=(game.skills[id]||0)+1;
+  game.skills[id]=level;
+  skill.apply(p,level);
+
+  // If this has a super version, keep it available
+  if(skill.super){
+    game.superSkills.add(skill.super);
+  }
+
+  renderShop();
+}
+
+// =====================================================
+// INPUT - Keyboard + Touch Slide
+// =====================================================
+const keys={};
+document.addEventListener('keydown',e=>{keys[e.key]=true;});
+document.addEventListener('keyup',e=>{keys[e.key]=false;});
+
+// Touch slide bar
+const touchBar=document.getElementById('touchBar');
+const touchTrack=document.getElementById('touchTrack');
+const touchThumb=document.getElementById('touchThumb');
+
+let touchDragging=false;
+let touchStartX=0;
+let thumbPercent=0.5; // 0 to 1
+
+function updateThumbFromPercent(pct){
+  pct=Math.max(0,Math.min(1,pct));
+  thumbPercent=pct;
+  const trackW=touchTrack.offsetWidth;
+  const thumbW=touchThumb.offsetWidth;
+  touchThumb.style.left=(pct*(trackW-thumbW))+'px';
+  if(game.running){
+    const margin=game.player.w/2;
+    game.player.x=margin+(pct*(canvas.width-margin*2));
+  }
+}
+
+function getEventX(e){
+  if(e.touches&&e.touches.length>0) return e.touches[0].clientX;
+  if(e.changedTouches&&e.changedTouches.length>0) return e.changedTouches[0].clientX;
+  return e.clientX;
+}
+
+touchThumb.addEventListener('mousedown',e=>{touchDragging=true;touchStartX=getEventX(e);e.preventDefault();});
+touchThumb.addEventListener('touchstart',e=>{touchDragging=true;touchStartX=getEventX(e);e.preventDefault();},{passive:false});
+
+// Also allow clicking anywhere on track
+touchTrack.addEventListener('mousedown',e=>{
+  touchDragging=true;
+  const rect=touchTrack.getBoundingClientRect();
+  const thumbW=touchThumb.offsetWidth;
+  const pct=(getEventX(e)-rect.left-thumbW/2)/(rect.width-thumbW);
+  updateThumbFromPercent(pct);
+  e.preventDefault();
+});
+touchTrack.addEventListener('touchstart',e=>{
+  touchDragging=true;
+  const rect=touchTrack.getBoundingClientRect();
+  const thumbW=touchThumb.offsetWidth;
+  const pct=(getEventX(e)-rect.left-thumbW/2)/(rect.width-thumbW);
+  updateThumbFromPercent(pct);
+  e.preventDefault();
+},{passive:false});
+
+document.addEventListener('mousemove',e=>{
+  if(!touchDragging)return;
+  const rect=touchTrack.getBoundingClientRect();
+  const thumbW=touchThumb.offsetWidth;
+  const pct=(getEventX(e)-rect.left-thumbW/2)/(rect.width-thumbW);
+  updateThumbFromPercent(pct);
+});
+document.addEventListener('touchmove',e=>{
+  if(!touchDragging)return;
+  const rect=touchTrack.getBoundingClientRect();
+  const thumbW=touchThumb.offsetWidth;
+  const pct=(getEventX(e)-rect.left-thumbW/2)/(rect.width-thumbW);
+  updateThumbFromPercent(pct);
+  e.preventDefault();
+},{passive:false});
+
+document.addEventListener('mouseup',()=>{touchDragging=false;});
+document.addEventListener('touchend',()=>{touchDragging=false;});
+
+// =====================================================
+// MAIN LOOP
+// =====================================================
+let lastTime=0;
+function loop(ts){
+  const dt=Math.min((ts-lastTime)/1000,0.05);
+  lastTime=ts;
+  if(game.running){
+    // Player keyboard movement
+    const spd=game.player.speed;
+    if((keys['ArrowLeft']||keys['a'])&&game.player.x>game.player.w/2){
+      game.player.x-=spd*dt;
+    }
+    if((keys['ArrowRight']||keys['d'])&&game.player.x<canvas.width-game.player.w/2){
+      game.player.x+=spd*dt;
+    }
+    // Sync thumb to player position (if not dragging)
+    if(!touchDragging){
+      const margin=game.player.w/2;
+      const pct=(game.player.x-margin)/(canvas.width-margin*2);
+      const trackW=touchTrack.offsetWidth;
+      const thumbW=touchThumb.offsetWidth;
+      touchThumb.style.left=(Math.max(0,Math.min(1,pct))*(trackW-thumbW))+'px';
+    }
+    game.update(dt);
+    game.draw();
+  }
+  requestAnimationFrame(loop);
+}
+
+// =====================================================
+// DROP NOTIFICATION
+// =====================================================
+function showDropNotif(drop){
+  const notif=document.createElement('div');
+  notif.className='drop-notif';
+  notif.style.borderColor=rarityColor(drop.rarity);
+  notif.innerHTML=`<span style="color:${rarityColor(drop.rarity)}">[${rarityName(drop.rarity)}]</span> ${drop.name} をドロップ！<br><small style="color:#8aabcc;">${drop.effect}</small>`;
+  document.getElementById('gameUI').appendChild(notif);
+  setTimeout(()=>notif.remove(),3000);
+}
+
+function showActiveDropNotif(sk){
+  const notif=document.createElement('div');
+  notif.className='drop-notif';
+  notif.style.borderColor='#06d6a0';
+  notif.innerHTML=`<span style="color:#06d6a0">[⚡ スキル]</span> ${sk.emoji} ${sk.name} をドロップ！`;
+  document.getElementById('gameUI').appendChild(notif);
+  setTimeout(()=>notif.remove(),3500);
+}
+
+function updateActiveSkillBarUI(){
+  const bar=document.getElementById('activeSkillBar');
+  if(!bar)return;
+  bar.innerHTML='';
+  for(let i=0;i<3;i++){
+    const id=saveData.activeEquipped[i];
+    if(!id)continue;
+    const sk=getActiveById(id);
+    if(!sk)continue;
+    const cd=game.activeCDs[i]||0;
+    const ready=cd<=0;
+    const btn=document.createElement('div');
+    btn.className='active-btn'+(ready?' ready':'');
+    btn.innerHTML=`<div class="abtn-slot">${i+1}</div><div class="abtn-emoji">${sk.emoji}</div><div class="abtn-name">${sk.name}</div>`;
+    if(!ready){
+      const cdDiv=document.createElement('div');
+      cdDiv.className='abtn-cd-overlay';
+      cdDiv.textContent=Math.ceil(cd);
+      btn.appendChild(cdDiv);
+    }
+    // Use both touchstart and click for reliable mobile/PC support
+    const slotIndex=i;
+    const handler=(e)=>{
+      e.preventDefault();
+      e.stopPropagation();
+      activateSkill(slotIndex);
+    };
+    btn.addEventListener('touchstart',handler,{passive:false});
+    btn.addEventListener('click',handler);
+    bar.appendChild(btn);
+  }
+}
+
+function activateSkill(slot){
+  if(!game.running)return;
+  const id=saveData.activeEquipped[slot];
+  if(!id)return;
+  if((game.activeCDs[slot]||0)>0)return;
+  const sk=getActiveById(id);
+  if(!sk)return;
+  sk.activate(game);
+  game.activeCDs[slot]=getSkillCT(sk)*(game.player.skillCDMult||1);
+  updateActiveSkillBarUI();
+}
+
+// Keyboard: 1/2/3 for active skills
+document.addEventListener('keydown',e=>{
+  if(e.key==='1')activateSkill(0);
+  else if(e.key==='2')activateSkill(1);
+  else if(e.key==='3')activateSkill(2);
+});
+
+// =====================================================
+// GAME FLOW
+// =====================================================
+function startGame(){
+  document.getElementById('menuScreen').classList.add('hidden');
+  document.getElementById('gameOverScreen').classList.add('hidden');
+  document.getElementById('inventoryModal').classList.add('hidden');
+  document.getElementById('gemShopModal').classList.add('hidden');
+  document.getElementById('activePickerModal').classList.add('hidden');
+  document.getElementById('gameCanvas').classList.remove('hidden');
+  document.getElementById('gameUI').classList.remove('hidden');
+  document.getElementById('touchBar').classList.remove('hidden');
+  document.getElementById('activeSkillBar').classList.remove('hidden');
+
+  game.init();
+  updateActiveSkillBarUI();
+  // ハードモードバッジ
+  document.getElementById('hardModeBadge').style.display=hardModeEnabled?'block':'none';
+  // Center thumb
+  setTimeout(()=>updateThumbFromPercent(0.5),50);
+  // Reset laser hit flags each frame
+  setInterval(()=>{game.enemies.forEach(e=>e._laserHit=false);},16);
+}
+
+function goToMenu(){
+  document.getElementById('gameOverScreen').classList.add('hidden');
+  document.getElementById('touchBar').classList.add('hidden');
+  document.getElementById('menuScreen').classList.remove('hidden');
+  devModeActive=false;
+  updateMenuUI();
+}
+
+window.addEventListener('resize',()=>{
+  if(game.running){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+});
+
+// Start loop and menu
+requestAnimationFrame(loop);
+updateMenuUI();
+</script>
+
+</body>
+</html>
